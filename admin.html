@@ -426,7 +426,8 @@
             <h2 class="font-display font-bold text-base text-primary tracking-tight">Distribusi Peserta Berdasarkan
               Section (9 Bidang)</h2>
             <p class="text-xs text-on-surface-variant">Departemen: <strong>Engineering</strong> • Lokasi:
-              <strong>Workshop Pioneer</strong></p>
+              <strong>Workshop Pioneer</strong>
+            </p>
           </div>
           <button type="button" onclick="openAddPesertaModal()"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-container shadow-xs cursor-pointer transition-all">
@@ -514,7 +515,8 @@
         <div>
           <h2 class="font-display font-bold text-base text-primary">Daftar Akun Trainer / Instructor</h2>
           <p class="text-xs text-on-surface-variant">Kelola kredensial dan hak akses penguji di tab
-            <code>Akses_Trainer</code></p>
+            <code>Akses_Trainer</code>
+          </p>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
@@ -722,7 +724,8 @@
         <div>
           <h2 class="font-display font-bold text-base text-primary">Master Data Peserta Uji Kompetensi</h2>
           <p class="text-xs text-on-surface-variant">Tersinkronisasi dengan Google Sheet <code>List_Peserta</code> &amp;
-            <code>Presensi_Harian</code></p>
+            <code>Presensi_Harian</code>
+          </p>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
@@ -1464,9 +1467,9 @@
     const DEFAULT_ADMIN_PASS = 'admin123';
 
     const INITIAL_TRAINERS_FALLBACK = [
-      { id: "TRN-01", nama: "Dr. Hendra Asesor, M.T.", email: "hendra.asesor@komite.id", password: "password123", role: "Instructor", status: "Aktif" },
-      { id: "TRN-02", nama: "Ir. Arisandi S., M.Eng.", email: "arisandi@komite.id", password: "password123", role: "Instructor", status: "Aktif" },
-      { id: "TRN-03", nama: "Ahmad Fauzi, S.T.", email: "ahmad.fauzi@komite.id", password: "password123", role: "Instructor", status: "Aktif" }
+      { id: "TRN-01", nama: "Dr. Hendra Asesor, M.T.", email: "hendra.asesor@komite.id", role: "Instructor", status: "Aktif" },
+      { id: "TRN-02", nama: "Ir. Arisandi S., M.Eng.", email: "arisandi@komite.id", role: "Instructor", status: "Aktif" },
+      { id: "TRN-03", nama: "Ahmad Fauzi, S.T.", email: "ahmad.fauzi@komite.id", role: "Instructor", status: "Aktif" }
     ];
 
     const VALID_SECTIONS = [
@@ -1508,6 +1511,17 @@
     const PASS_MIN_SCALE = 3;
     const PASS_MIN_SCORE = 75;
     const MIN_PASSED_UNITS_FOR_SUBGRADE = 7;
+
+    // Tanggal hari ini (WITA) sebagai YYYY-MM-DD; menggantikan toISOString() yang memakai UTC
+    // sehingga pukul 00:00-07:59 WITA terbaca sebagai hari sebelumnya.
+    function adminTodayKey() {
+      try {
+        const k = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Makassar', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k)) return k;
+      } catch (e) { }
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
 
     function escHtmlAdmin(s) {
       return String(s == null ? '' : s)
@@ -1644,16 +1658,17 @@
           if (!Array.isArray(r)) return;
           const rNip0 = String(r[0] || '').trim();
           const rNip1 = String(r[1] || '').trim();
+          const tNipLow = String(targetNip || '').trim().toLowerCase();
           let rawScores = null;
           let rawNotes = null;
           let rowAss = '';
           let rowSesi = '';
-          if (rNip0 === targetNip) {
+          if (rNip0.toLowerCase() === tNipLow) {
             rawScores = r[6];
             rawNotes = r[7];
             rowAss = String(r[2] || '').trim();
             rowSesi = String(r[11] || '').trim();
-          } else if (rNip1 === targetNip && r[5]) {
+          } else if (rNip1.toLowerCase() === tNipLow && r[5]) {
             rawScores = r[5];
             rawNotes = r[10];
             rowAss = String(r[2] || '').trim();
@@ -1761,8 +1776,9 @@
           });
           const unratedCount = Math.max(0, total - rated);
           const failedCount = below + unratedCount;
-          // Rata-rata unit membagi total skor elemen dengan TOTAL elemen pada unit (kosong = 0)
-          const unitAvg = total > 0 ? sum / total : 0;
+          // Skor unit = rata-rata dari butir yang SUDAH dinilai (terpisah dari cakupan %)
+          const unitAvg = rated > 0 ? sum / rated : 0;
+          const unitAvgAll = total > 0 ? sum / total : 0;
           // Unit kompetensi Lulus HANYA jika 100% elemen dinilai DAN seluruh elemen >= 75 (skala >= 3)
           const isPassed = total > 0 && rated === total && below === 0;
 
@@ -1778,6 +1794,8 @@
             unratedCount,
             sum,
             avg: unitAvg,
+            avgAll: unitAvgAll,
+            coveragePct: total > 0 ? Math.round((rated / total) * 100) : 0,
             belowThreeCount: below,
             failedCount,
             hasBelowThree: below > 0,
@@ -1787,8 +1805,9 @@
         });
         const aUnrated = Math.max(0, aTotal - aRated);
         const aFailed = aBelow + aUnrated;
-        // Rata-rata modul membagi total skor seluruh elemen dengan TOTAL seluruh elemen modul (kosong = 0)
-        const aAvg = aTotal > 0 ? aSum / aTotal : 0;
+        // Skor modul = rata-rata dari butir yang SUDAH dinilai (terpisah dari cakupan %)
+        const aAvg = aRated > 0 ? aSum / aRated : 0;
+        const aAvgAll = aTotal > 0 ? aSum / aTotal : 0;
         const passedUnitsCount = cats.filter(c => c.isPassed).length;
         const totalUnitsCount = cats.length;
         const minSubGradeUnits = Math.min(MIN_PASSED_UNITS_FOR_SUBGRADE, totalUnitsCount || MIN_PASSED_UNITS_FOR_SUBGRADE);
@@ -1801,6 +1820,8 @@
           unratedCount: aUnrated,
           sum: aSum,
           avg: aAvg,
+          avgAll: aAvgAll,
+          coveragePct: aTotal > 0 ? Math.round((aRated / aTotal) * 100) : 0,
           belowThreeCount: aBelow,
           failedCount: aFailed,
           hasBelowThree: aBelow > 0,
@@ -2082,10 +2103,10 @@
       if (!container) return;
       const el = document.createElement('div');
       el.className = `pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-xl shadow-lg border text-xs max-w-sm transition-all transform translate-y-2 opacity-0 ${isError
-          ? 'bg-red-50 text-red-950 border-red-300'
-          : isWarn
-            ? 'bg-amber-50 text-amber-950 border-amber-300'
-            : 'bg-emerald-50 text-emerald-950 border-emerald-300'
+        ? 'bg-red-50 text-red-950 border-red-300'
+        : isWarn
+          ? 'bg-amber-50 text-amber-950 border-amber-300'
+          : 'bg-emerald-50 text-emerald-950 border-emerald-300'
         }`;
       const icon = isError ? 'error' : isWarn ? 'warning' : 'check_circle';
       const iconColor = isError ? 'text-red-600' : isWarn ? 'text-amber-600' : 'text-emerald-600';
@@ -2309,7 +2330,7 @@
               const isComp = p.status === 'Selesai' || pct >= 100;
               adminState.hasil.push({
                 idAsesmen: isComp ? `EVAL-${String(p.nip).slice(-4)}` : `DRAFT-${p.nip}`,
-                tanggal: p.lastUpdated ? p.lastUpdated.slice(0, 10) : new Date().toISOString().slice(0, 10),
+                tanggal: p.lastUpdated ? p.lastUpdated.slice(0, 10) : adminTodayKey(),
                 nipPeserta: p.nip,
                 nip: p.nip,
                 namaPeserta: p.nama,
@@ -2489,7 +2510,7 @@
           id: String(r[0] || '').trim(),
           nama: String(r[1] || '').trim(),
           email: String(r[2] || '').trim(),
-          password: String(r[3] || 'password123').trim(),
+          password: '', // Disembunyikan dari API publik / disimpan sebagai hash di server
           role: String(r[4] || 'Instructor').trim(),
           status: String(r[5] || 'Aktif').trim()
         })).filter(t => t.id && t.nama);
@@ -2542,7 +2563,16 @@
           const nip = String(r[2] || '').trim();
           const idAses = String(r[0] || '').trim();
           if (!nip || idAses.toLowerCase() === 'id_asesmen') return;
-          completedNips.add(nip);
+          const rawStatus = String(r[9] || '').trim();
+          const rawFinal = r[16];
+          const rawCakupan = (r[17] !== undefined && r[17] !== null && r[17] !== '') ? Number(r[17]) : null;
+          const mPct = rawStatus.match(/(\d+)\s*%/);
+          const cakupanPct = (rawCakupan !== null && !isNaN(rawCakupan)) ? rawCakupan : (mPct ? Number(mPct[1]) : null);
+          const isDraftLike = rawStatus.toLowerCase().includes('sedang diases') || (cakupanPct !== null && cakupanPct < 100);
+          const isFinal = (rawFinal === true || rawFinal === 'true' || rawFinal === 'TRUE') ? true
+            : (rawFinal === false || rawFinal === 'false' || rawFinal === 'FALSE') ? false
+            : (!isDraftLike && rawStatus.length > 0);
+          if (isFinal) completedNips.add(nip);
           officialHasil.push({
             idAsesmen: idAses,
             tanggal: adminNormalizeDateOnly(r[1]),
@@ -2555,14 +2585,20 @@
             trainerId: String(r[6] || '').trim(),
             trainerNama: String(r[7] || '').trim(),
             skorAkhir: Number(r[8]) || 0,
-            statusKelulusan: String(r[9] || 'LULUS').trim(),
+            statusKelulusan: rawStatus || 'Belum Dinilai',
             rekomendasi: String(r[10] || '').trim(),
             catatan: String(r[11] || '').trim(),
             assesment: String(r[13] || '').trim(),
             section: normalizeSection(r[14], r[4]),
             remidiKe: String(r[15] || 'Asesmen Utama').trim(),
             sesiAsesmen: String(r[15] || 'Asesmen Utama').trim(),
-            isDraft: false
+            sesiKe: Number(r[18]) || undefined,
+            jenisSesi: String(r[19] || '').trim() || undefined,
+            statusFinal: isFinal,
+            isFinal: isFinal,
+            cakupanPct: cakupanPct,
+            progressPct: cakupanPct !== null ? cakupanPct : (isFinal ? 100 : 0),
+            isDraft: !isFinal
           });
         });
       }
@@ -2823,12 +2859,22 @@
       if (bTeo) bTeo.textContent = hTeoriCount;
       if (bPra) bPra.textContent = hPracCount;
 
-      // 4. Kelulusan (konsisten >= 75 dan 0 elemen gagal/kosong)
+      // 4. Kelulusan per peserta unik (hanya sesi FINAL yang cakupan 100% & semua elemen >= 75)
       const allLiveResults = [
         ...adminState.hasil.map(r => ({ r, live: getLiveAdminHasilMetrics(r, true) })),
         ...adminState.hasilPractical.map(r => ({ r, live: getLiveAdminHasilMetrics(r, false) }))
       ];
-      const officialResults = allLiveResults.filter(x => !x.r.isDraft);
+      const latestFinalByNip = new Map();
+      allLiveResults.forEach(x => {
+        if (x.r.isDraft || x.r.statusFinal === false) return;
+        const nipKey = String(x.r.nipPeserta || x.r.nip || '').trim().toLowerCase();
+        if (!nipKey) return;
+        const prev = latestFinalByNip.get(nipKey);
+        const curKey = `${x.r.tanggal || ''}|${Number(x.r.sesiKe) || 0}|${x.r.idAsesmen || ''}`;
+        const prevKey = prev ? `${prev.r.tanggal || ''}|${Number(prev.r.sesiKe) || 0}|${prev.r.idAsesmen || ''}` : '';
+        if (!prev || curKey >= prevKey) latestFinalByNip.set(nipKey, x);
+      });
+      const officialResults = Array.from(latestFinalByNip.values());
       const scoredResults = allLiveResults.filter(x => x.live.skor > 0 || (x.live.activeMod && x.live.activeMod.rated > 0));
       if (officialResults.length > 0) {
         const passCount = officialResults.filter(x => x.live.isPass).length;
@@ -2837,14 +2883,14 @@
 
         const elPass = document.getElementById('kpi-pass-rate');
         const elAvg = document.getElementById('kpi-avg-score');
-        if (elPass) elPass.textContent = `${passPct}%`;
-        if (elAvg) elAvg.textContent = `Rata-rata: ${avgScore}`;
+        if (elPass) elPass.textContent = `${passPct}% (${passCount}/${officialResults.length})`;
+        if (elAvg) elAvg.textContent = `Rata-rata (dinilai): ${avgScore}`;
       } else if (scoredResults.length > 0) {
         const avgScore = (scoredResults.reduce((sum, x) => sum + x.live.skor, 0) / scoredResults.length).toFixed(1);
         const elPass = document.getElementById('kpi-pass-rate');
         const elAvg = document.getElementById('kpi-avg-score');
-        if (elPass) elPass.textContent = 'Dalam Proses';
-        if (elAvg) elAvg.textContent = `Rata-rata: ${avgScore}`;
+        if (elPass) elPass.textContent = '0% (Belum Final)';
+        if (elAvg) elAvg.textContent = `Rata-rata (dinilai): ${avgScore}`;
       } else {
         const elPass = document.getElementById('kpi-pass-rate');
         const elAvg = document.getElementById('kpi-avg-score');
@@ -2941,13 +2987,7 @@
             </td>
             <td class="py-3 px-4 font-mono text-outline">${t.email}</td>
             <td class="py-3 px-4">
-              <div class="flex items-center gap-1 font-mono text-outline">
-                <span class="trainer-pass-mask" id="pass-mask-${t.id}">••••••••</span>
-                <span class="trainer-pass-raw hidden text-primary font-bold" id="pass-raw-${t.id}">${t.password || 'password123'}</span>
-                <button type="button" onclick="togglePassPeek('${t.id}')" class="p-1 text-outline hover:text-primary rounded cursor-pointer" title="Intip kata sandi">
-                  <span class="material-symbols-outlined text-[15px]" id="pass-icon-${t.id}">visibility</span>
-                </button>
-              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 font-mono">Terenkripsi</span>
             </td>
             <td class="py-3 px-4">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-fixed text-primary">${t.role || 'Instructor'}</span>
@@ -3004,7 +3044,7 @@
       document.getElementById('trainer-form-id').readOnly = false;
       document.getElementById('trainer-form-nama').value = '';
       document.getElementById('trainer-form-email').value = '';
-      document.getElementById('trainer-form-password').value = 'password123';
+      document.getElementById('trainer-form-password').value = '';
       document.getElementById('trainer-form-role').value = 'Instructor';
       document.getElementById('trainer-form-status').value = 'Aktif';
 
@@ -3024,7 +3064,7 @@
       document.getElementById('trainer-form-id').readOnly = true;
       document.getElementById('trainer-form-nama').value = trn.nama || '';
       document.getElementById('trainer-form-email').value = trn.email || '';
-      document.getElementById('trainer-form-password').value = trn.password || 'password123';
+      document.getElementById('trainer-form-password').value = '';
       document.getElementById('trainer-form-role').value = trn.role || 'Instructor';
       document.getElementById('trainer-form-status').value = trn.status || 'Aktif';
 
@@ -3049,19 +3089,28 @@
         showToast('Validasi Gagal', 'ID, nama, dan email wajib diisi.', true);
         return;
       }
+      if (!isEdit && (!password || password.length < 6)) {
+        showToast('Validasi Password', 'Password wajib diisi minimal 6 karakter untuk trainer baru.', true);
+        return;
+      }
+      if (isEdit && password && password.length < 6) {
+        showToast('Validasi Password', 'Password baru minimal 6 karakter (kosongkan bila tidak diubah).', true);
+        return;
+      }
 
       const payload = { id, nama, email, password, role, status };
+      const localRecord = { id, nama, email, role, status };
 
       if (isEdit) {
         const idx = adminState.trainers.findIndex(t => t.id === id);
-        if (idx >= 0) adminState.trainers[idx] = payload;
+        if (idx >= 0) adminState.trainers[idx] = localRecord;
       } else {
         const exists = adminState.trainers.some(t => t.id.toLowerCase() === id.toLowerCase() || t.email.toLowerCase() === email.toLowerCase());
         if (exists) {
           showToast('Duplikasi ID/Email', 'Trainer dengan ID atau Email tersebut sudah terdaftar.', true);
           return;
         }
-        adminState.trainers.push(payload);
+        adminState.trainers.push(localRecord);
       }
 
       saveLocalData();
@@ -3112,7 +3161,7 @@
       const ws = XLSX.utils.json_to_sheet(data);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Akses_Trainer");
-      XLSX.writeFile(wb, `Data_Trainer_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `Data_Trainer_${adminTodayKey()}.xlsx`);
       showToast('Excel Diunduh', 'File Excel data trainer berhasil dibuat.');
     }
 
@@ -3510,7 +3559,7 @@
       const wsPrac = XLSX.utils.json_to_sheet(pracData);
       XLSX.utils.book_append_sheet(wb, wsPrac, "Hasil_Praktik_KIMPAK");
 
-      XLSX.writeFile(wb, `Rekap_Hasil_Asesmen_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `Rekap_Hasil_Asesmen_${adminTodayKey()}.xlsx`);
       showToast('Excel Diunduh', 'Rekap hasil asesmen teori & praktik berhasil diunduh.');
     }
 
@@ -3678,7 +3727,7 @@
       const metrics = getEditingCompetencyMetrics(adminState.editingCompNip, scores);
       const comps = metrics.comps || [];
 
-      // Hitung KPI Realtime (Cakupan = terisi saja; Rata-rata = pembagi total keseluruhan, kosong = 0)
+      // Hitung KPI Realtime (Cakupan = terisi saja; Skor = rata-rata butir yang dinilai; lulus wajib 100% & >= 75)
       const { totalCount, ratedCount, pct, avgScore, passedUnitsCount, totalUnitsCount, gMod } = metrics;
 
       const elRated = document.getElementById('comp-modal-count-rated');
@@ -3848,7 +3897,7 @@
         return;
       }
 
-      // Hitung metrik baru (pembagi total keseluruhan modul, kosong = 0, lulus >= 75 semua elemen)
+      // Hitung metrik baru (skor = rata-rata butir yang dinilai; lulus wajib 100% & >= 75 semua elemen)
       const metrics = getEditingCompetencyMetrics(nip, adminState.editingScores);
       const {
         moduleName,
@@ -3897,7 +3946,7 @@
         // Buat entri hasil draf baru jika belum ada di tabel hasil
         adminState.hasil.push({
           idAsesmen: `DRAFT-${nip}`,
-          tanggal: new Date().toISOString().slice(0, 10),
+          tanggal: adminTodayKey(),
           nipPeserta: nip,
           nip: nip,
           namaPeserta: p ? p.nama : nip,
@@ -3943,6 +3992,9 @@
           nip: nip,
           skorAkhir: avgScore,
           statusKelulusan: isLulus ? 'LULUS' : 'BELUM LULUS',
+          statusFinal: true,
+          isFinal: true,
+          cakupanPct: pct,
           section: p ? (p.section || normalizeSection(null, p.posisi)) : 'Mechanical',
           rekomendasi: rekomendasiStr
         });
@@ -3954,7 +4006,7 @@
       const sampleTeori = [
         {
           idAsesmen: "EVAL-14138-1001",
-          tanggal: new Date().toISOString().slice(0, 10),
+          tanggal: adminTodayKey(),
           nipPeserta: "CV2034138",
           nip: "CV2034138",
           namaPeserta: "Ismail Hantai",
@@ -3972,7 +4024,7 @@
         },
         {
           idAsesmen: "DRAFT-CV2034132",
-          tanggal: new Date().toISOString().slice(0, 10),
+          tanggal: adminTodayKey(),
           nipPeserta: "CV2034132",
           nip: "CV2034132",
           namaPeserta: "Reynaldi R Mustafa",
@@ -3993,7 +4045,7 @@
         },
         {
           idAsesmen: "EVAL-14126-1002",
-          tanggal: new Date().toISOString().slice(0, 10),
+          tanggal: adminTodayKey(),
           nipPeserta: "CV2034126",
           nip: "CV2034126",
           namaPeserta: "Revansyah",
@@ -4014,7 +4066,7 @@
       const samplePractical = [
         {
           idAsesmen: "KMPK-14131-001",
-          tanggal: new Date().toISOString().slice(0, 10),
+          tanggal: adminTodayKey(),
           nipPeserta: "CV2034131",
           nip: "CV2034131",
           namaPeserta: "Ahmad Reynaldi Hamzah",
@@ -4257,7 +4309,7 @@
       const ws = XLSX.utils.json_to_sheet(data);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "List_Peserta");
-      XLSX.writeFile(wb, `Data_Peserta_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `Data_Peserta_${adminTodayKey()}.xlsx`);
       showToast('Excel Diunduh', 'Daftar peserta berhasil diunduh ke format Excel.');
     }
 
@@ -4470,7 +4522,7 @@
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Backup_SIM_Asesmen_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `Backup_SIM_Asesmen_${adminTodayKey()}.json`;
       a.click();
       showToast('Backup Berhasil', 'File cadangan JSON berhasil diunduh.');
     }
