@@ -582,6 +582,20 @@
                 margin: 8mm 8mm 8mm 8mm;
             }
         }
+
+        /* Mode fokus super simpel saat mentor membuka halaman penilaian log book */
+        body.mentor-focus-mode #app-navbar,
+        body.mentor-focus-mode #mobile-bottom-nav,
+        body.mentor-focus-mode #outbox-chip {
+            display: none !important;
+        }
+        body.mentor-focus-mode {
+            background: #f4f6fa;
+        }
+        body.mentor-focus-mode main {
+            padding-top: 0.75rem !important;
+            padding-bottom: 2rem !important;
+        }
     </style>
 </head>
 
@@ -4468,392 +4482,266 @@
         </section>
 
         <!-- ========================================================================= -->
-        <!-- VIEW 8: EVALUASI LOG BOOK OLEH MENTOR (SPV)                               -->
+        <!-- VIEW 8: EVALUASI LOG BOOK OLEH MENTOR (SUPER SIMPEL + LOGIN List_Mentor)  -->
         <!-- ========================================================================= -->
         <section id="view-evaluasi-mentor" class="view-container hidden">
-            <div class="max-w-2xl mx-auto space-y-4 py-2 sm:py-4">
+            <div class="max-w-lg mx-auto space-y-3 py-1 sm:py-4">
 
-                <!-- Top Simple & Focused Header Card -->
-                <div
-                    class="bg-surface-container-lowest rounded-2xl p-4 sm:p-5 shadow-xs border border-surface-container-high">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-xs shrink-0">
-                                <span class="material-symbols-outlined text-[24px]">rate_review</span>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span
-                                        class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-bold uppercase font-mono tracking-wider">
-                                        PORTAL MENTOR
-                                    </span>
-                                    <span id="mentor-eval-status-badge"
-                                        class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">
-                                        Menunggu Penilaian
-                                    </span>
-                                </div>
-                                <h1
-                                    class="font-display font-bold text-base sm:text-lg text-primary tracking-tight mt-0.5">
-                                    Evaluasi Log Book Harian Technician Trainee
-                                </h1>
-                                <p class="text-[11px] text-outline mt-0.5">
-                                    Penilaian aktivitas teknis mekanik berdasarkan link ID Log Book
-                                </p>
-                            </div>
-                        </div>
-
-                        <button type="button" onclick="switchView('logbook')"
-                            class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-outline hover:text-primary transition-colors cursor-pointer py-1 px-2.5 rounded-lg hover:bg-surface-container shrink-0"
-                            title="Kembali ke Daftar Log Book">
-                            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                            <span>Semua Log Book</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Peringatan Integritas Penilaian Mentor -->
-                <div role="alert"
-                    class="p-3.5 sm:p-4 rounded-2xl bg-rose-50 border border-rose-300 border-l-4 border-l-rose-600 text-rose-950 flex items-start gap-3 shadow-2xs">
-                    <div
-                        class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center shrink-0 mt-0.5">
-                        <span class="material-symbols-outlined text-[20px]">warning</span>
-                    </div>
-                    <div class="min-w-0 flex-1">
+                <!-- Header Super Ringkas -->
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span
-                                class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold uppercase tracking-wider">WARNING</span>
-                            <div
-                                class="font-display font-bold text-xs sm:text-sm text-rose-950 uppercase tracking-tight">
-                                Peringatan Integritas Data &amp; Penilaian
-                            </div>
+                            <h1 class="font-display font-bold text-base sm:text-lg text-primary leading-tight">
+                                Nilai Log Book
+                            </h1>
+                            <span id="mentor-eval-status-badge"
+                                class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">
+                                Menunggu
+                            </span>
                         </div>
-                        <p class="text-[11px] sm:text-xs text-rose-900 leading-relaxed mt-1">
-                            Setiap tindakan <strong>manipulasi data</strong> dan <strong>ketidakjujuran dalam
-                                penilaian</strong> akan
-                            diberikan <strong class="text-rose-950 underline decoration-rose-400">sanksi tertulis (SP1 –
-                                PHK)</strong>.
-                            Jika terbukti melakukan kecurangan, atau <strong>menilai lembar penilaian sendiri (bukan
-                                dari penilaian
-                                mentor)</strong>, akan <strong>dibuktikan pada saat asesmen</strong>.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Alert Banner Status Evaluasi (Muncul jika sudah dinilai sebelumnya) -->
-                <div id="mentor-eval-alert-already-evaluated"
-                    class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
-                    <div class="flex items-center gap-2.5">
-                        <span class="material-symbols-outlined text-emerald-700 text-[24px] shrink-0">verified</span>
-                        <div>
-                            <div class="font-bold text-xs text-emerald-950">Log Book Ini Sudah Dinilai oleh Mentor</div>
-                            <p class="text-[11px] text-emerald-800" id="mentor-eval-already-summary">
-                                Penilaian tersimpan di sheet Evaluasi_Mentor. Anda dapat memperbarui penilaian di
-                                formulir di bawah jika
-                                diperlukan.
-                            </p>
+                        <div class="flex items-center gap-1.5 text-[11px] text-outline font-mono mt-0.5">
+                            <span>ID:</span>
+                            <span class="font-bold text-primary" id="eval-view-id-logbook">-</span>
                         </div>
                     </div>
-                    <button type="button" onclick="enableEditMentorEvaluation()" id="btn-re-evaluate"
-                        class="w-full sm:w-auto px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shrink-0 cursor-pointer transition-all shadow-xs text-center">
-                        Ubah Nilai / Catatan
+                    <button type="button" id="btn-mentor-back-logbook" onclick="switchView('logbook')"
+                        class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:text-primary cursor-pointer shrink-0">
+                        <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                        <span>Kembali</span>
                     </button>
                 </div>
 
-                <!-- Loading Skeleton Placeholder -->
+                <!-- Loading State -->
                 <div id="mentor-eval-loading"
-                    class="hidden py-12 text-center text-outline bg-surface-container-lowest rounded-2xl border border-surface-container-high p-8">
-                    <div class="flex flex-col items-center justify-center gap-3">
-                        <span class="material-symbols-outlined text-[36px] text-emerald-700 animate-spin">sync</span>
-                        <p class="text-xs font-semibold text-on-surface">Memuat Data Log Book dari Spreadsheet...</p>
-                    </div>
+                    class="hidden py-12 text-center bg-white rounded-2xl border border-slate-200 shadow-xs px-6">
+                    <span class="material-symbols-outlined text-[32px] text-emerald-700 animate-spin">sync</span>
+                    <p class="text-xs font-semibold text-slate-700 mt-2">Memuat log book...</p>
                 </div>
 
                 <!-- Not Found State -->
                 <div id="mentor-eval-notfound"
-                    class="hidden p-6 sm:p-8 rounded-2xl bg-surface-container-lowest border border-surface-container-high text-center space-y-3">
-                    <span class="material-symbols-outlined text-[44px] text-outline/50">find_in_page</span>
+                    class="hidden p-6 rounded-2xl bg-white border border-slate-200 shadow-xs text-center space-y-3">
+                    <span class="material-symbols-outlined text-[40px] text-slate-300">find_in_page</span>
                     <div>
-                        <h3 class="font-bold text-sm text-primary">Data Log Book Tidak Ditemukan</h3>
-                        <p class="text-xs text-outline mt-1">Pastikan link dari WhatsApp memiliki parameter ID Log Book
-                            yang valid.
-                        </p>
+                        <h3 class="font-bold text-sm text-primary">Log Book Tidak Ditemukan</h3>
+                        <p class="text-xs text-outline mt-1">Periksa kembali ID Log Book dari tautan WhatsApp.</p>
                     </div>
-                    <div class="max-w-xs mx-auto flex items-center gap-2 pt-2">
-                        <input type="text" id="input-manual-id-logbook" placeholder="Contoh: LB-20261108-XYZ"
-                            class="flex-1 bg-surface-container-low px-3 py-2 rounded-xl text-xs font-mono border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-secondary uppercase">
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="text" id="input-manual-id-logbook" placeholder="Contoh: LB-20261218-XXXX"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault(); const v=this.value.trim(); if(v) openEvaluasiMentorForLogbook(v);}"
+                            class="flex-1 bg-slate-50 px-3 py-2.5 rounded-xl text-xs font-mono border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 uppercase">
                         <button type="button"
                             onclick="const v = document.getElementById('input-manual-id-logbook').value.trim(); if(v) openEvaluasiMentorForLogbook(v);"
-                            class="px-3.5 py-2 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs cursor-pointer">
-                            Buka
-                        </button>
-                    </div>
-                    <div class="pt-2">
-                        <button type="button" onclick="switchView('logbook')"
-                            class="text-xs text-secondary hover:text-primary font-semibold underline cursor-pointer">
-                            Lihat Semua Riwayat Log Book
+                            class="px-4 py-2.5 rounded-xl bg-primary text-white font-bold text-xs cursor-pointer">
+                            Cari
                         </button>
                     </div>
                 </div>
 
-                <!-- Main Content Container: Simple, Unified Single-Column Flow -->
-                <div id="mentor-eval-content-grid" class="space-y-4">
+                <!-- Konten Utama -->
+                <div id="mentor-eval-content-grid" class="hidden space-y-3">
 
-                    <!-- CARD 1: Ringkasan Aktivitas Log Book (Berdasarkan ID Log Book yang di-get) -->
-                    <div
-                        class="bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-surface-container-high shadow-xs space-y-3.5">
-
-                        <!-- Baris ID & Tanggal -->
-                        <div
-                            class="flex items-center justify-between pb-2.5 border-b border-surface-container-high/60 flex-wrap gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-outline">ID Log
-                                    Book:</span>
-                                <span
-                                    class="font-mono text-xs font-bold text-primary bg-surface-container px-2.5 py-0.5 rounded-lg border border-surface-container-high"
-                                    id="eval-view-id-logbook">
-                                    LB-XXXXXXXX
-                                </span>
+                    <!-- 1. Ringkasan Log Book (1 Kartu Ringkas) -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-full bg-primary/10 text-primary font-display font-bold text-xs flex items-center justify-center shrink-0"
+                                id="eval-view-avatar">MK</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="font-display font-bold text-sm text-slate-900 truncate"
+                                    id="eval-view-nama-peserta">-</div>
+                                <div class="text-[11px] text-outline font-mono truncate" id="eval-view-nip-peserta">-</div>
+                                <div class="hidden" id="eval-view-posisi-dept"></div>
                             </div>
-                            <div class="flex items-center gap-3 text-xs text-outline font-medium">
-                                <span id="eval-view-date"
-                                    class="flex items-center gap-1 font-mono text-[11px] text-primary font-bold">
-                                    <span class="material-symbols-outlined text-[13px]">calendar_today</span>
-                                    <span>-</span>
-                                </span>
-                                <span>•</span>
-                                <span id="eval-view-lokasi" class="flex items-center gap-1 text-[11px] text-on-surface">
-                                    <span
-                                        class="material-symbols-outlined text-[13px] text-secondary">location_on</span>
-                                    <span>Workshop</span>
-                                </span>
-                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-primary font-mono text-[11px] font-bold shrink-0"
+                                id="eval-view-hm">0 HM</span>
                         </div>
 
-                        <!-- Baris Identitas Mekanik Peserta & Unit -->
-                        <div
-                            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface-container-low/50 p-3 rounded-xl border border-surface-container-high/60">
-                            <!-- Profil Peserta -->
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-full bg-primary/10 text-primary font-display font-bold text-xs flex items-center justify-center shrink-0 border border-primary/20"
-                                    id="eval-view-avatar">
-                                    MK
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="font-display font-bold text-xs sm:text-sm text-on-surface truncate"
-                                        id="eval-view-nama-peserta">
-                                        Nama Peserta
-                                    </div>
-                                    <div class="text-[11px] text-outline font-mono" id="eval-view-nip-peserta">
-                                        NIP: -
-                                    </div>
-                                    <div class="text-[10px] text-on-surface-variant truncate"
-                                        id="eval-view-posisi-dept">
-                                        Mekanik Alat Berat • Engineering
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Detail Unit & HM -->
-                            <div
-                                class="flex items-center justify-between sm:justify-end gap-2 shrink-0 border-t sm:border-t-0 border-surface-container-high/50 pt-2 sm:pt-0">
-                                <div class="text-left sm:text-right">
-                                    <div class="flex items-center sm:justify-end gap-1.5">
-                                        <span
-                                            class="px-2 py-0.5 rounded bg-primary-container text-on-primary font-mono text-[10px] font-bold"
-                                            id="eval-view-nomer-unit">
-                                            UNIT-00
-                                        </span>
-                                        <span class="font-bold text-xs text-primary truncate max-w-[150px]"
-                                            id="eval-view-model-unit">
-                                            Model Unit
-                                        </span>
-                                    </div>
-                                    <div class="text-[10px] text-outline mt-0.5">
-                                        Status: <span class="font-semibold text-secondary"
-                                            id="eval-view-keterangan">Selesai</span>
-                                    </div>
-                                </div>
-                                <span
-                                    class="px-2.5 py-1 rounded-full bg-secondary-fixed text-primary font-mono text-xs font-bold shrink-0"
-                                    id="eval-view-hm">
-                                    0 HM
-                                </span>
-                            </div>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 pt-2 border-t border-slate-100">
+                            <span id="eval-view-date" class="inline-flex items-center gap-1 font-semibold text-slate-800">
+                                <span class="material-symbols-outlined text-[14px] text-emerald-700">calendar_today</span>
+                                <span>-</span>
+                            </span>
+                            <span id="eval-view-lokasi" class="inline-flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px] text-slate-400">location_on</span>
+                                <span>-</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-mono font-bold text-primary">
+                                <span id="eval-view-nomer-unit">-</span>
+                                <span class="text-slate-400">•</span>
+                                <span class="font-sans font-semibold text-slate-700" id="eval-view-model-unit">-</span>
+                            </span>
                         </div>
 
-                        <!-- Materi & Uraian Pekerjaan Teknis -->
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span
-                                    class="text-[10px] uppercase font-bold text-outline tracking-wider flex items-center gap-1">
-                                    <span
-                                        class="material-symbols-outlined text-[14px] text-secondary">precision_manufacturing</span>
-                                    <span>Materi & Uraian Pekerjaan Teknis:</span>
-                                </span>
-                                <span
-                                    class="text-[10px] px-2 py-0.5 rounded bg-surface-container text-primary font-medium"
-                                    id="eval-view-materi">-</span>
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1">
+                            <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                <span>Pekerjaan</span>
+                                <span id="eval-view-materi" class="text-primary normal-case font-semibold truncate max-w-[65%]">-</span>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high text-xs text-on-surface leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto font-sans"
-                                id="eval-view-uraian">
-                                -
+                            <div class="text-xs text-slate-800 leading-relaxed whitespace-pre-wrap max-h-40 overflow-y-auto"
+                                id="eval-view-uraian">-</div>
+                            <div class="text-[10.5px] text-slate-500 pt-1">
+                                Ket: <span id="eval-view-keterangan" class="font-semibold text-slate-700">-</span>
                             </div>
                         </div>
-
                     </div>
 
-                    <!-- CARD 2: Formulir Penilaian Mentor / SPV (Fokus Penilaian) -->
+                    <!-- Banner Sudah Dinilai (Ringkas) -->
+                    <div id="mentor-eval-alert-already-evaluated"
+                        class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-2.5">
+                        <span class="material-symbols-outlined text-emerald-700 text-[20px] shrink-0 mt-0.5">verified</span>
+                        <div class="text-[11px] leading-relaxed min-w-0 flex-1">
+                            <div class="font-bold text-emerald-900">Log Book sudah dinilai</div>
+                            <div id="mentor-eval-already-summary" class="text-emerald-800 mt-0.5">-</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. KARTU LOGIN MENTOR (Wajib Login id_mentor + password dari List_Mentor) -->
+                    <form id="mentor-login-card" onsubmit="handleMentorPortalLogin(event)"
+                        class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[20px]">lock</span>
+                            </div>
+                            <div>
+                                <h2 class="font-display font-bold text-sm text-primary">Login Mentor</h2>
+                                <p class="text-[11px] text-outline">Masuk dengan ID Mentor &amp; password untuk menilai.</p>
+                            </div>
+                        </div>
+
+                        <div id="mentor-login-error"
+                            class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-700"></div>
+
+                        <div class="space-y-2.5">
+                            <div>
+                                <label for="mentor-login-id" class="block text-[11px] font-bold text-slate-700 mb-1">ID Mentor (Lengkap)</label>
+                                <input type="text" id="mentor-login-id" required autocomplete="username"
+                                    oninput="resetMentorRegisterBox()"
+                                    placeholder="Contoh: MMI12312 / EL-CV21093434 / PGP2601221"
+                                    class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono font-bold text-slate-900 uppercase focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label for="mentor-login-password" class="block text-[11px] font-bold text-slate-700 mb-1">Password (Tanggal Lahir: DDMMYYYY)</label>
+                                <div class="relative">
+                                    <input type="password" id="mentor-login-password" required autocomplete="current-password"
+                                        inputmode="numeric" maxlength="16"
+                                        placeholder="Contoh: 20051999 (tgl, bln, thn)"
+                                        class="w-full h-11 pl-3.5 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-600">
+                                    <button type="button" onclick="toggleMentorLoginPassword()"
+                                        aria-label="Tampilkan password"
+                                        class="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                                        <span class="material-symbols-outlined text-[18px]" id="mentor-login-pass-icon">visibility</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Kotak Daftar Otomatis (hanya muncul bila ID belum terdaftar di List_Mentor) -->
+                            <div id="mentor-register-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                                <div class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px]">person_add</span>
+                                    <span>ID belum terdaftar — Daftar Mentor Baru</span>
+                                </div>
+                                <p class="text-[10.5px] text-amber-800 leading-snug">
+                                    Pastikan ID &amp; tanggal lahir sudah benar. Isi nama lengkap Anda, lalu tekan <strong>Daftar &amp; Nilai</strong> agar tersimpan ke <span class="font-mono font-semibold">List_Mentor</span>.
+                                </p>
+                                <div>
+                                    <label for="mentor-register-nama" class="block text-[10.5px] font-bold text-slate-700 mb-1">Nama Lengkap Mentor</label>
+                                    <input type="text" id="mentor-register-nama"
+                                        placeholder="Contoh: Budi Santoso"
+                                        class="w-full h-10 px-3 rounded-xl bg-white border border-amber-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-mentor-login-submit"
+                            class="w-full h-11 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
+                            <span class="material-symbols-outlined text-[18px]">login</span>
+                            <span>Masuk &amp; Nilai</span>
+                        </button>
+
+                        <div class="text-[10px] text-slate-500 text-center space-y-0.5 leading-snug">
+                            <p>ID: <span class="font-mono font-semibold">MMI12312</span>, <span class="font-mono font-semibold">EL-CV21093434</span>, <span class="font-mono font-semibold">PGP2601221</span></p>
+                            <p>Password: <span class="font-mono font-semibold">DDMMYYYY</span> (contoh: <span class="font-mono font-semibold">20051999</span>). Data tersimpan di <span class="font-mono font-semibold">List_Mentor</span>.</p>
+                        </div>
+                    </form>
+
+                    <!-- 3. FORM PENILAIAN SUPER SIMPEL (Hanya tampil setelah Mentor Login) -->
                     <form id="form-evaluasi-mentor" onsubmit="handleSaveMentorEvaluation(event)"
-                        class="bg-surface-container-lowest rounded-2xl p-4 sm:p-6 border border-surface-container-high shadow-xs space-y-4">
+                        class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
 
-                        <div class="flex items-center justify-between pb-3 border-b border-surface-container-high">
-                            <div class="flex items-center gap-2">
-                                <span class="material-symbols-outlined text-[20px] text-emerald-700">stars</span>
-                                <h3 class="font-display font-bold text-sm text-primary">Lembar Nilai Mentor (Skala
-                                    Bintang)</h3>
+                        <!-- Identitas Mentor Terverifikasi -->
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div class="min-w-0">
+                                <div class="text-[10px] uppercase tracking-wider font-bold text-emerald-700 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">verified_user</span>
+                                    <span>Mentor Terverifikasi</span>
+                                </div>
+                                <div class="text-xs font-bold text-slate-900 truncate" id="eval-mentor-verified-label">-</div>
                             </div>
-                            <span class="text-[10px] font-mono text-outline">Sheet: Evaluasi_Mentor</span>
-                        </div>
-
-                        <!-- Identitas Mentor -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div class="space-y-1">
-                                <label for="eval-mentor-nama" class="block text-xs font-bold text-on-surface">
-                                    Nama Mentor / SPV <span class="text-error">*</span>
-                                </label>
-                                <div class="relative flex items-center">
-                                    <span
-                                        class="material-symbols-outlined absolute left-3 text-outline text-[18px]">badge</span>
-                                    <input type="text" id="eval-mentor-nama" required
-                                        placeholder="Contoh: Dr. Hendra Asesor, M.T."
-                                        class="w-full bg-surface-container-low pl-10 pr-3 py-2.5 rounded-xl text-xs text-on-surface border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-emerald-600 font-semibold">
-                                </div>
-                            </div>
-
-                            <div class="space-y-1">
-                                <label for="eval-mentor-id" class="block text-xs font-bold text-on-surface">
-                                    ID Mentor / NIP SPV <span class="text-error">*</span>
-                                </label>
-                                <div class="relative flex items-center">
-                                    <span
-                                        class="material-symbols-outlined absolute left-3 text-outline text-[18px]">badge</span>
-                                    <input type="text" id="eval-mentor-id" required
-                                        placeholder="Contoh: TRN-01 atau MNT-01"
-                                        class="w-full bg-surface-container-low pl-10 pr-3 py-2.5 rounded-xl text-xs text-on-surface border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-emerald-600 font-mono font-bold">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 4 Aspek Penilaian Skala Bintang -->
-                        <div class="space-y-3 pt-1">
-
-                            <!-- Aspek 1: Kedisiplinan -->
-                            <div
-                                class="p-3 sm:p-3.5 rounded-xl bg-surface-container-low border border-surface-container-high space-y-1.5">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <span class="font-bold text-xs text-primary block">1. Nilai Kedisiplinan</span>
-                                        <span class="text-[10px] text-outline">Kehadiran tepat waktu, kerapian &
-                                            kepatuhan jam kerja</span>
-                                    </div>
-                                    <span class="text-xs font-mono font-bold text-emerald-800"
-                                        id="badge-val-kedisiplinan">Baik
-                                        (⭐⭐⭐)</span>
-                                </div>
-                                <div class="grid grid-cols-3 gap-1.5 pt-1" id="group-eval-kedisiplinan">
-                                    <!-- Rendered dynamically -->
-                                </div>
-                            </div>
-
-                            <!-- Aspek 2: Inisiatif -->
-                            <div
-                                class="p-3 sm:p-3.5 rounded-xl bg-surface-container-low border border-surface-container-high space-y-1.5">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <span class="font-bold text-xs text-primary block">2. Nilai Inisiatif</span>
-                                        <span class="text-[10px] text-outline">Keaktifan bertanya & inisiatif menangani
-                                            unit</span>
-                                    </div>
-                                    <span class="text-xs font-mono font-bold text-emerald-800"
-                                        id="badge-val-inisiatif">Baik (⭐⭐⭐)</span>
-                                </div>
-                                <div class="grid grid-cols-3 gap-1.5 pt-1" id="group-eval-inisiatif">
-                                    <!-- Rendered dynamically -->
-                                </div>
-                            </div>
-
-                            <!-- Aspek 3: Pemahaman Materi -->
-                            <div
-                                class="p-3 sm:p-3.5 rounded-xl bg-surface-container-low border border-surface-container-high space-y-1.5">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <span class="font-bold text-xs text-primary block">3. Nilai Pemahaman
-                                            Materi</span>
-                                        <span class="text-[10px] text-outline">Pemahaman shop manual & troubleshooting
-                                            unit</span>
-                                    </div>
-                                    <span class="text-xs font-mono font-bold text-emerald-800"
-                                        id="badge-val-pemahaman">Baik (⭐⭐⭐)</span>
-                                </div>
-                                <div class="grid grid-cols-3 gap-1.5 pt-1" id="group-eval-pemahaman">
-                                    <!-- Rendered dynamically -->
-                                </div>
-                            </div>
-
-                            <!-- Aspek 4: Safety Awareness -->
-                            <div
-                                class="p-3 sm:p-3.5 rounded-xl bg-surface-container-low border border-surface-container-high space-y-1.5">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <span class="font-bold text-xs text-primary block">4. Nilai Safety Awareness
-                                            (K3)</span>
-                                        <span class="text-[10px] text-outline">Kepatuhan APD lengkap & kewaspadaan
-                                            bahaya</span>
-                                    </div>
-                                    <span class="text-xs font-mono font-bold text-emerald-800"
-                                        id="badge-val-safety">Baik (⭐⭐⭐)</span>
-                                </div>
-                                <div class="grid grid-cols-3 gap-1.5 pt-1" id="group-eval-safety">
-                                    <!-- Rendered dynamically -->
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <!-- Catatan Mentor (SPV) Text Bar -->
-                        <div class="space-y-1.5 pt-1">
-                            <div class="flex items-center justify-between">
-                                <label for="eval-mentor-catatan" class="block text-xs font-bold text-on-surface">
-                                    Catatan & Masukan Mentor (Supervisor)
-                                </label>
-                                <span class="text-[10px] text-outline">Umpan Balik SPV</span>
-                            </div>
-                            <textarea id="eval-mentor-catatan" rows="3"
-                                placeholder="Tuliskan catatan supervisi atau masukan teknis untuk mekanik..."
-                                class="w-full bg-surface-container-low p-3 rounded-xl text-xs text-on-surface border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-emerald-600 leading-relaxed"></textarea>
-                        </div>
-
-                        <!-- Action Button -->
-                        <div class="pt-3 border-t border-surface-container-high space-y-2">
-                            <button type="submit" id="btn-submit-evaluasi-mentor"
-                                class="w-full h-12 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
-                                <span class="material-symbols-outlined text-[20px]">star</span>
-                                <span>Simpan Penilaian Mentor</span>
+                            <button type="button" onclick="logoutMentorPortal()"
+                                class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600 cursor-pointer shrink-0">
+                                Keluar
                             </button>
-                            <p class="text-[10px] text-outline text-center flex items-center justify-center gap-1">
-                                <span class="material-symbols-outlined text-[14px] text-emerald-700">cloud_done</span>
-                                <span>Penilaian akan langsung tersimpan ke tab Evaluasi_Mentor Google Spreadsheet</span>
-                            </p>
+                        </div>
+                        <input type="hidden" id="eval-mentor-nama" value="">
+                        <input type="hidden" id="eval-mentor-id" value="">
+
+                        <!-- 4 Aspek Penilaian (Ringkas & Ramah Jempol) -->
+                        <div class="space-y-3">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-xs text-slate-800">1. Kedisiplinan</span>
+                                    <span class="text-[11px] font-mono font-bold text-emerald-800" id="badge-val-kedisiplinan">Baik (3)</span>
+                                </div>
+                                <div class="grid grid-cols-4 gap-1.5" id="group-eval-kedisiplinan"></div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-xs text-slate-800">2. Inisiatif</span>
+                                    <span class="text-[11px] font-mono font-bold text-emerald-800" id="badge-val-inisiatif">Baik (3)</span>
+                                </div>
+                                <div class="grid grid-cols-4 gap-1.5" id="group-eval-inisiatif"></div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-xs text-slate-800">3. Pemahaman</span>
+                                    <span class="text-[11px] font-mono font-bold text-emerald-800" id="badge-val-pemahaman">Baik (3)</span>
+                                </div>
+                                <div class="grid grid-cols-4 gap-1.5" id="group-eval-pemahaman"></div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-xs text-slate-800">4. Safety (K3)</span>
+                                    <span class="text-[11px] font-mono font-bold text-emerald-800" id="badge-val-safety">Baik (3)</span>
+                                </div>
+                                <div class="grid grid-cols-4 gap-1.5" id="group-eval-safety"></div>
+                            </div>
                         </div>
 
+                        <!-- Catatan Mentor -->
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="eval-mentor-catatan" class="text-xs font-bold text-slate-800">Catatan Mentor</label>
+                                <span id="eval-mentor-catatan-hint" class="text-[10px] font-semibold text-amber-700">Wajib bila semua "Baik"</span>
+                            </div>
+                            <textarea id="eval-mentor-catatan" rows="2"
+                                placeholder="Catatan singkat atau saran untuk peserta..."
+                                class="w-full bg-slate-50 p-3 rounded-xl text-xs text-slate-900 border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-600 leading-relaxed"></textarea>
+                        </div>
+
+                        <!-- Tombol Simpan -->
+                        <button type="submit" id="btn-submit-evaluasi-mentor"
+                            class="w-full h-12 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
+                            <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                            <span>Simpan Penilaian</span>
+                        </button>
                     </form>
 
                 </div>
 
             </div>
-        </section>
-
         </section>
 
     </main>
@@ -6863,7 +6751,6 @@
                 id: "TRN-01",
                 nama: "Dr. Hendra Asesor, M.T.",
                 email: "hendra.asesor@komite.id",
-                password: "password123",
                 role: "Instructor",
                 status: "Aktif"
             },
@@ -6871,7 +6758,6 @@
                 id: "TRN-02",
                 nama: "Ir. Arisandi S., M.Eng.",
                 email: "arisandi@komite.id",
-                password: "password123",
                 role: "Instructor",
                 status: "Aktif"
             },
@@ -6879,7 +6765,6 @@
                 id: "TRN-03",
                 nama: "Ahmad Fauzi, S.T.",
                 email: "ahmad.fauzi@komite.id",
-                password: "password123",
                 role: "Instructor",
                 status: "Aktif"
             }
@@ -7959,6 +7844,9 @@
             if (action === 'submitEvaluasiMentor') {
                 return `submitEvaluasiMentor|${payload.idLogbook || payload.id_logbook || ''}`;
             }
+            if (action === 'saveDraft' || action === 'submitHasil') {
+                return `${action}|${payload.idAsesmen || ''}|${String(payload.nip || '')}|${payload.assesment || ''}`;
+            }
             return `${action}|${String(payload.nip || '')}|${payload.assesment || ''}|${payload.judulTopik || ''}`;
         }
         function pendingNips(action) {
@@ -8140,8 +8028,19 @@
                 if (!nip || nip.toLowerCase() === 'nip') return;
                 if (!byNip.has(nip)) byNip.set(nip, { scores: {}, notes: {}, ts: 0 });
                 const g = byNip.get(nip);
-                Object.assign(g.scores, parseJsonSafe(c[6] ? String(c[6].v) : '{}'));
-                Object.assign(g.notes, parseJsonSafe(c[7] ? String(c[7].v) : '{}'));
+                const sJsonStr = c[6] ? String(c[6].v) : '{}';
+                const nJsonStr = c[7] ? String(c[7].v) : '{}';
+                const idAsesRow = c[12] ? String(c[12].v || '').trim() : '';
+                const parsedS = parseJsonSafe(sJsonStr);
+                const parsedN = parseJsonSafe(nJsonStr);
+                if (idAsesRow && Object.keys(parsedS).length > 0) {
+                    safeStorageSet(`sim_eval_history_scores_${idAsesRow}`, JSON.stringify(parsedS));
+                    if (Object.keys(parsedN).length > 0) {
+                        safeStorageSet(`sim_eval_history_notes_${idAsesRow}`, JSON.stringify(parsedN));
+                    }
+                }
+                Object.assign(g.scores, parsedS);
+                Object.assign(g.notes, parsedN);
                 const ts = c[10] ? (Date.parse(String(c[10].v)) || 0) : 0;
                 if (ts > g.ts) g.ts = ts;
             });
@@ -8488,13 +8387,32 @@
             const hmap = {};
             (R.hasilList || []).forEach(h => { hmap[h.assesment || 'Assesment - 1'] = h; });
 
-            // Pilih modul yang relevan bagi kandidat (yang memiliki nilai/hasil) agar pembagi tidak tercampur modul lain
-            let br = allBr.filter(a => a.rated > 0 || Boolean(hmap[a.name]));
-            if (br.length === 0 && allBr.length > 0) {
-                const posCluster = mapAssesmentToCluster((R.peserta && R.peserta.posisi) || '');
-                const matchedByPos = allBr.find(a => mapAssesmentToCluster(a.name) === posCluster);
-                br = [matchedByPos || allBr.find(a => mapAssesmentToCluster(a.name) === 'Junior Technician') || allBr[0]];
+            // Tampilkan HANYA 1 modul kompetensi yang diases peserta (bukan gabungan semua modul)
+            const posCluster = mapAssesmentToCluster((R.peserta && R.peserta.posisi) || '');
+            const latestHasilMod = (R.hasilList && R.hasilList.length > 0)
+                ? String(R.hasilList[R.hasilList.length - 1].assesment || '').trim()
+                : '';
+            const latestHasilCluster = latestHasilMod ? mapAssesmentToCluster(latestHasilMod) : '';
+
+            let selectedMod = null;
+            if (latestHasilMod) {
+                selectedMod = allBr.find(a => (normGradingText(a.name) === normGradingText(latestHasilMod) || mapAssesmentToCluster(a.name) === latestHasilCluster) && a.rated > 0);
             }
+            if (!selectedMod) {
+                const withRatings = allBr.filter(a => a.rated > 0);
+                if (withRatings.length > 0) {
+                    const posRated = withRatings.find(a => posCluster && mapAssesmentToCluster(a.name) === posCluster);
+                    selectedMod = posRated || withRatings.slice().sort((a, b) => b.rated - a.rated)[0];
+                }
+            }
+            if (!selectedMod && latestHasilMod) {
+                selectedMod = allBr.find(a => normGradingText(a.name) === normGradingText(latestHasilMod) || mapAssesmentToCluster(a.name) === latestHasilCluster);
+            }
+            if (!selectedMod && allBr.length > 0) {
+                const matchedByPos = posCluster ? allBr.find(a => mapAssesmentToCluster(a.name) === posCluster) : null;
+                selectedMod = matchedByPos || allBr[0];
+            }
+            const br = selectedMod ? [selectedMod] : [];
 
             let totalR = 0, totalT = 0, sumAll = 0, totalBelowThree = 0, totalUnrated = 0, passedUnitsCount = 0, totalUnitsCount = 0;
             br.forEach(a => {
@@ -10001,6 +9919,16 @@
                 stopParticipantScanner();
             }
 
+            // Mode fokus super simpel khusus portal penilaian mentor
+            const isMentorFocus = (viewName === 'evaluasi-mentor');
+            document.body.classList.toggle('mentor-focus-mode', isMentorFocus);
+            const btnMentorBack = document.getElementById('btn-mentor-back-logbook');
+            if (btnMentorBack) {
+                const canGoBack = Boolean(appState.isTrainerLoggedIn || (appState.isPesertaLoggedIn && appState.currentPeserta));
+                btnMentorBack.classList.toggle('hidden', !canGoBack);
+                btnMentorBack.classList.toggle('inline-flex', canGoBack);
+            }
+
             // Hide all views
             document.querySelectorAll('.view-container').forEach(el => el.classList.add('hidden'));
 
@@ -10945,8 +10873,8 @@
             if (!trainer) return;
             document.getElementById('trainer-email').value = trainer.id;
             const pass = document.getElementById('trainer-pass');
-            if (pass) { pass.value = 'password123'; pass.focus(); }
-            showToast('Akun Dipilih', `ID: ${trainer.id} (${trainer.nama}) - Sandi otomatis terisi.`);
+            if (pass) { pass.value = ''; pass.focus(); }
+            showToast('Akun Dipilih', `ID: ${trainer.id} (${trainer.nama}) — silakan masukkan kata sandi.`);
         }
 
         async function handleTrainerLogin(e) {
@@ -10954,48 +10882,21 @@
             const user = document.getElementById('trainer-email').value.trim();
             const passEl = document.getElementById('trainer-pass');
             const pass = passEl.value.trim();
+            if (!user || !pass) {
+                showToast('Validasi Gagal', 'ID/Email Trainer dan kata sandi wajib diisi.', true);
+                return;
+            }
             const btn = document.getElementById('btn-submit-trainer-login');
             const originalHtml = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span><span>Memverifikasi ke server...</span>`;
 
-            // Cari trainer di local list / INITIAL_TRAINERS untuk mencocokkan ID (TRN-01), Email, atau Nama
-            const localTrainer = appState.trainers.find(t =>
-                t.id.toLowerCase() === user.toLowerCase() ||
-                (t.email && t.email.toLowerCase() === user.toLowerCase()) ||
-                (t.nama && t.nama.toLowerCase() === user.toLowerCase())
-            ) || INITIAL_TRAINERS.find(t =>
-                t.id.toLowerCase() === user.toLowerCase() ||
-                (t.email && t.email.toLowerCase() === user.toLowerCase()) ||
-                (t.nama && t.nama.toLowerCase() === user.toLowerCase())
-            );
-
-            const isDefaultPass = (pass === 'password123');
-            const isKnownTrainer = (
-                user.toUpperCase() === 'TRN-01' ||
-                user.toUpperCase() === 'TRN-02' ||
-                user.toUpperCase() === 'TRN-03' ||
-                user.toLowerCase().startsWith('trn') ||
-                user.toLowerCase().includes('hendra') ||
-                user.toLowerCase().includes('trainer') ||
-                Boolean(localTrainer)
-            );
-            const isLocalPassMatch = (localTrainer && localTrainer.password && localTrainer.password === pass) || (isKnownTrainer && isDefaultPass);
-
-            const fallbackTrainer = localTrainer || {
-                id: user.toUpperCase().startsWith('TRN') ? user.toUpperCase() : 'TRN-01',
-                nama: user.toLowerCase().includes('hendra') ? 'Dr. Hendra Asesor, M.T.' : (user.toUpperCase() === 'TRN-01' ? 'Yanick Dody Andrias' : user),
-                email: user.includes('@') ? user : 'trainer1@test.com',
-                role: 'Instructor',
-                status: 'Aktif'
-            };
-
-            const performSuccessfulLogin = (trainerObj, tokenVal, isLocal = false) => {
-                const found = { id: trainerObj.id, nama: trainerObj.nama, email: trainerObj.email || '', role: 'Instructor', status: 'Aktif' };
+            const performSuccessfulLogin = (trainerObj, tokenVal) => {
+                const found = { id: trainerObj.id, nama: trainerObj.nama, email: trainerObj.email || '', role: trainerObj.role || 'Instructor', status: trainerObj.status || 'Aktif' };
                 appState.currentUser = found;
                 appState.currentRole = 'asesor';
                 appState.isTrainerLoggedIn = true;
-                appState.token = tokenVal || ('TKN-LOCAL-' + Date.now());
+                appState.token = tokenVal || ('TKN-' + Date.now());
                 sessionStorage.setItem('sim_trainer_logged_in', 'true');
                 sessionStorage.setItem('sim_trainer_token', appState.token);
                 safeStorageSet('sim_current_user', JSON.stringify(found));
@@ -11003,7 +10904,7 @@
                 passEl.value = '';
                 updateUserProfileDisplay();
                 updateRoleDisplay();
-                showToast('Login Instructor Berhasil', `Selamat datang, ${found.nama}. ${isLocal ? '(Kredensial Terverifikasi)' : 'Kode Absensi Harian siap ditampilkan.'}`);
+                showToast('Login Instructor Berhasil', `Selamat datang, ${found.nama}. Kode Absensi Harian siap ditampilkan.`);
                 switchView('kode-absensi');
                 syncAllSheets(false);
                 flushOutbox();
@@ -11029,20 +10930,11 @@
                 });
                 const j = await res.json();
                 if (j && j.status === 'success') {
-                    performSuccessfulLogin(j.trainer, j.token, false);
+                    performSuccessfulLogin(j.trainer, j.token);
                     return;
-                } else {
-                    if (isLocalPassMatch) {
-                        performSuccessfulLogin(fallbackTrainer, null, true);
-                        return;
-                    }
-                    showToast('Gagal Masuk', (j && j.message) || 'ID Trainer/Email atau kata sandi tidak cocok.', true);
                 }
+                showToast('Gagal Masuk', (j && j.message) || 'ID Trainer/Email atau kata sandi tidak cocok.', true);
             } catch (err) {
-                if (isLocalPassMatch) {
-                    performSuccessfulLogin(fallbackTrainer, null, true);
-                    return;
-                }
                 showToast('Tidak Terhubung', 'Server Apps Script tidak dapat dihubungi. Periksa koneksi internet lalu coba lagi.', true);
             } finally {
                 clearTimeout(t);
@@ -11204,6 +11096,7 @@
             closePesertaMenu();
             if (sameOwner || !trigger) return;
             const entries = [
+                { icon: 'history', label: 'Riwayat Assesment', cls: 'text-primary', run: () => openPesertaHistory(id) },
                 { icon: 'description', label: 'Lihat Transkrip Rapor', cls: '', run: () => openTranscriptForCandidate(id) },
                 { icon: 'edit', label: 'Ubah Data Peserta', cls: '', run: () => openEditPesertaModal(id) },
                 { divider: true },
@@ -12455,6 +12348,10 @@
                 }
             }
 
+            msg += `\n*Cara Login Penilaian Log Book:*\n`;
+            msg += `• ID Mentor : ID lengkap (contoh: MMI12312, EL-CV21093434, atau PGP2601221)\n`;
+            msg += `• Password  : Tanggal lahir format DDMMYYYY (tanggal, bulan, tahun — contoh: 20051999)\n`;
+            msg += `_Jika ID belum terdaftar, isi Nama Lengkap saat diminta untuk daftar otomatis ke List_Mentor._\n`;
             msg += `\nMohon kesediaan Bapak untuk memeriksa dan memberikan penilaian pada link di atas. Terima kasih.`;
 
             activeWaMessageText = msg;
@@ -12547,22 +12444,50 @@
         const LB_TITLE = 'Log Book Harian Technician Trainee';
         const lbFilter = { from: '', to: '', dates: new Set(), peserta: new Set() };
         const lbOpenPeserta = new Set();
+        const lbOpenMonths = new Set();
         const lbOpenDates = new Set();
         let lbLastGroups = [];
         let lbAutoOpenedKey = '';
 
+        function lbMKey(pg, mg) { return `${pg.info.key}|${mg.ym}`; }
         function lbDKey(pg, dg) { return `${pg.info.key}|${dg.iso}`; }
 
+        function lbMonthKey(iso) {
+            const m = String(iso || '').match(/^(\d{4})-(\d{2})/);
+            return m ? `${m[1]}-${m[2]}` : '0000-00';
+        }
+
+        function lbMonthLabel(ym) {
+            const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+            if (!m || ym === '0000-00') return 'Tanpa Bulan';
+            const d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+            if (isNaN(d)) return ym;
+            return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        }
+
         function lbToggleGroup(kind, key) {
-            const s = kind === 'p' ? lbOpenPeserta : lbOpenDates;
+            const s = kind === 'p' ? lbOpenPeserta : (kind === 'm' ? lbOpenMonths : lbOpenDates);
             if (s.has(key)) s.delete(key); else s.add(key);
             renderLogBookList();
         }
 
         function lbToggleAllGroups() {
-            const allOpen = lbLastGroups.length > 0 && lbLastGroups.every(pg => lbOpenPeserta.has(pg.info.key) && pg.dateGroups.every(dg => lbOpenDates.has(lbDKey(pg, dg))));
-            if (allOpen) { lbOpenPeserta.clear(); lbOpenDates.clear(); }
-            else lbLastGroups.forEach(pg => { lbOpenPeserta.add(pg.info.key); pg.dateGroups.forEach(dg => lbOpenDates.add(lbDKey(pg, dg))); });
+            const allOpen = lbLastGroups.length > 0 && lbLastGroups.every(pg =>
+                lbOpenPeserta.has(pg.info.key) &&
+                (pg.monthGroups || []).every(mg => lbOpenMonths.has(lbMKey(pg, mg))) &&
+                pg.dateGroups.every(dg => lbOpenDates.has(lbDKey(pg, dg)))
+            );
+            if (allOpen) {
+                lbOpenPeserta.clear();
+                lbOpenMonths.clear();
+                lbOpenDates.clear();
+            } else {
+                lbLastGroups.forEach(pg => {
+                    lbOpenPeserta.add(pg.info.key);
+                    (pg.monthGroups || []).forEach(mg => lbOpenMonths.add(lbMKey(pg, mg)));
+                    pg.dateGroups.forEach(dg => lbOpenDates.add(lbDKey(pg, dg)));
+                });
+            }
             renderLogBookList();
         }
 
@@ -12683,7 +12608,7 @@
             });
         }
 
-        // Kelompokkan: Nama Peserta (kelompok besar) > Tanggal > daftar logbook/unit
+        // Kelompokkan: Nama Peserta (kelompok besar) > Bulan > Tanggal > daftar logbook/unit
         function lbGroup(rows, dir) {
             const byPeserta = new Map();
             rows.forEach(it => {
@@ -12703,8 +12628,21 @@
                     const dates = [...pg.byDate.keys()].sort();
                     if (dir !== 'asc') dates.reverse();
                     const dateGroups = dates.map(iso => ({ iso, items: pg.byDate.get(iso) }));
+                    const byMonth = new Map();
+                    dateGroups.forEach(dg => {
+                        const ym = lbMonthKey(dg.iso);
+                        if (!byMonth.has(ym)) byMonth.set(ym, []);
+                        byMonth.get(ym).push(dg);
+                    });
+                    const months = [...byMonth.keys()].sort();
+                    if (dir !== 'asc') months.reverse();
+                    const monthGroups = months.map(ym => {
+                        const mDates = byMonth.get(ym);
+                        const mTotal = mDates.reduce((s, d) => s + d.items.length, 0);
+                        return { ym, label: lbMonthLabel(ym), dateGroups: mDates, total: mTotal };
+                    });
                     const total = dateGroups.reduce((s, d) => s + d.items.length, 0);
-                    return { info: pg.info, dateGroups, total };
+                    return { info: pg.info, monthGroups, dateGroups, total };
                 });
         }
 
@@ -12847,9 +12785,10 @@
             const pendingLbIds = getPendingLogbookIds();
             const lbForceOpen = !!query;
             const pOpen = pg => lbForceOpen || lbOpenPeserta.has(pg.info.key);
+            const mOpen = (pg, mg) => lbForceOpen || lbOpenMonths.has(lbMKey(pg, mg));
             const dOpen = (pg, dg) => lbForceOpen || lbOpenDates.has(lbDKey(pg, dg));
             const chev = open => `<span class="material-symbols-outlined text-[18px] transition-transform ${open ? 'rotate-90' : ''}">chevron_right</span>`;
-            const allOpenNow = groups.length > 0 && groups.every(pg => pOpen(pg) && pg.dateGroups.every(dg => dOpen(pg, dg)));
+            const allOpenNow = groups.length > 0 && groups.every(pg => pOpen(pg) && pg.monthGroups.every(mg => mOpen(pg, mg)) && pg.dateGroups.every(dg => dOpen(pg, dg)));
             const tIcon = document.getElementById('icon-lb-toggle-all'); if (tIcon) tIcon.textContent = allOpenNow ? 'unfold_less' : 'unfold_more';
             const tLbl = document.getElementById('lbl-lb-toggle-all'); if (tLbl) tLbl.textContent = allOpenNow ? 'Tutup Semua' : 'Buka Semua';
 
@@ -12932,14 +12871,28 @@
             <span class="font-bold text-primary truncate">${escapeHtml(pg.info.nama)}</span>
             ${pg.info.nip ? `<span class="font-mono text-[10px] text-primary/70">NIP: ${escapeHtml(pg.info.nip)}</span>` : ''}
           </div>
-          <span class="text-[10px] font-mono font-bold text-primary/80">${pg.dateGroups.length} tanggal • ${pg.total} entri</span>
+          <span class="text-[10px] font-mono font-bold text-primary/80">${pg.monthGroups.length} bulan • ${pg.dateGroups.length} tanggal • ${pg.total} entri</span>
+        </div>
+      </td>
+    </tr>`;
+
+            const monthBand = (pg, mg) => `
+    <tr class="bg-blue-50/70 border-t border-blue-200/70 cursor-pointer select-none hover:bg-blue-50 transition-colors" data-k="${escapeHtml(lbMKey(pg, mg))}" onclick="lbToggleGroup('m', this.dataset.k)" title="Klik untuk ${mOpen(pg, mg) ? 'menyembunyikan' : 'menampilkan'}">
+      <td colspan="5" class="py-1.5 px-3.5 pl-6">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 text-xs text-primary font-bold min-w-0">
+            ${chev(mOpen(pg, mg))}
+            <span class="material-symbols-outlined text-[16px] text-secondary">calendar_month</span>
+            <span class="truncate">${escapeHtml(mg.label)}</span>
+          </div>
+          <span class="text-[10px] font-mono font-semibold text-primary/70">${mg.dateGroups.length} tanggal • ${mg.total} entri</span>
         </div>
       </td>
     </tr>`;
 
             const dateBand = (pg, dg) => `
     <tr class="bg-surface-container-low cursor-pointer select-none hover:bg-surface-container transition-colors" data-k="${escapeHtml(lbDKey(pg, dg))}" onclick="lbToggleGroup('d', this.dataset.k)" title="Klik untuk ${dOpen(pg, dg) ? 'menyembunyikan' : 'menampilkan'}">
-      <td colspan="5" class="py-1.5 px-3.5 pl-6">
+      <td colspan="5" class="py-1.5 px-3.5 pl-11">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 text-xs text-on-surface font-semibold min-w-0">
             ${chev(dOpen(pg, dg))}
@@ -12970,7 +12923,13 @@
           </div>
         </td></tr>`;
                 } else {
-                    tbody.innerHTML = groups.map(pg => pesertaBand(pg) + (pOpen(pg) ? pg.dateGroups.map(dg => dateBand(pg, dg) + (dOpen(pg, dg) ? dg.items.map(desktopRow).join('') : '')).join('') : '')).join('');
+                    tbody.innerHTML = groups.map(pg =>
+                        pesertaBand(pg) + (pOpen(pg) ? pg.monthGroups.map(mg =>
+                            monthBand(pg, mg) + (mOpen(pg, mg) ? mg.dateGroups.map(dg =>
+                                dateBand(pg, dg) + (dOpen(pg, dg) ? dg.items.map(desktopRow).join('') : '')
+                            ).join('') : '')
+                        ).join('') : '')
+                    ).join('');
                 }
             }
 
@@ -13033,15 +12992,22 @@
               ${chev(pOpen(pg))}<span class="material-symbols-outlined text-[16px]">person</span><span class="truncate">${escapeHtml(pg.info.nama)}</span>
               ${pg.info.nip ? `<span class="font-mono text-[10px] font-normal text-primary/70 shrink-0">(${escapeHtml(pg.info.nip)})</span>` : ''}
             </div>
-            <span class="text-[10px] font-mono font-bold text-primary/80 shrink-0">${pg.total} entri</span>
+            <span class="text-[10px] font-mono font-bold text-primary/80 shrink-0">${pg.monthGroups.length} bln • ${pg.total} entri</span>
           </div>
-          ${pOpen(pg) ? pg.dateGroups.map(dg => `
-            <div class="space-y-2 pl-1">
-              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-low cursor-pointer select-none" data-k="${escapeHtml(lbDKey(pg, dg))}" onclick="lbToggleGroup('d', this.dataset.k)">
-                <div class="min-w-0 text-xs flex items-center gap-1 text-on-surface font-semibold">${chev(dOpen(pg, dg))}<span class="material-symbols-outlined text-[15px] text-secondary">event</span><span class="truncate">${escapeHtml(lbDateLong(dg.iso))}</span></div>
-                <span class="text-[10px] font-mono text-outline shrink-0">${dg.items.length} logbook</span>
+          ${pOpen(pg) ? pg.monthGroups.map(mg => `
+            <div class="space-y-2 pl-2">
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-blue-50/80 border border-blue-200/70 cursor-pointer select-none" data-k="${escapeHtml(lbMKey(pg, mg))}" onclick="lbToggleGroup('m', this.dataset.k)">
+                <div class="min-w-0 text-xs flex items-center gap-1.5 text-primary font-bold">${chev(mOpen(pg, mg))}<span class="material-symbols-outlined text-[15px] text-secondary">calendar_month</span><span class="truncate">${escapeHtml(mg.label)}</span></div>
+                <span class="text-[10px] font-mono font-semibold text-primary/70 shrink-0">${mg.dateGroups.length} tgl • ${mg.total} entri</span>
               </div>
-              ${dOpen(pg, dg) ? dg.items.map(mobileCard).join('') : ''}
+              ${mOpen(pg, mg) ? mg.dateGroups.map(dg => `
+                <div class="space-y-2 pl-2">
+                  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-low cursor-pointer select-none" data-k="${escapeHtml(lbDKey(pg, dg))}" onclick="lbToggleGroup('d', this.dataset.k)">
+                    <div class="min-w-0 text-xs flex items-center gap-1 text-on-surface font-semibold">${chev(dOpen(pg, dg))}<span class="material-symbols-outlined text-[15px] text-secondary">event</span><span class="truncate">${escapeHtml(lbDateLong(dg.iso))}</span></div>
+                    <span class="text-[10px] font-mono text-outline shrink-0">${dg.items.length} logbook</span>
+                  </div>
+                  ${dOpen(pg, dg) ? dg.items.map(mobileCard).join('') : ''}
+                </div>`).join('') : ''}
             </div>`).join('') : ''}
         </div>`).join('');
                 }
@@ -13125,24 +13091,34 @@
                 pc.alignment = { vertical: 'middle' };
                 pr.height = 20;
 
-                pg.dateGroups.forEach(dg => {
-                    const dr = ws.addRow([`${lbDateLong(dg.iso)}   (${dg.items.length} logbook)`]);
-                    ws.mergeCells(dr.number, 1, dr.number, LAST);
-                    const dc = ws.getCell(dr.number, 1);
-                    dc.font = { bold: true, color: { argb: NAVY } };
-                    dc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: SOFT } };
-                    dc.alignment = { vertical: 'middle', indent: 1 };
-                    dr.height = 18;
+                pg.monthGroups.forEach(mg => {
+                    const mr = ws.addRow([`${mg.label}   —   ${mg.dateGroups.length} tanggal • ${mg.total} entri`]);
+                    ws.mergeCells(mr.number, 1, mr.number, LAST);
+                    const mc = ws.getCell(mr.number, 1);
+                    mc.font = { bold: true, size: 10, color: { argb: NAVY } };
+                    mc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEBF2FF' } };
+                    mc.alignment = { vertical: 'middle', indent: 1 };
+                    mr.height = 19;
 
-                    dg.items.forEach((it, i) => {
-                        const ev = lbEvalOf(it);
-                        const r = ws.addRow([i + 1, it.idLogbook || '', it.modelUnit || '', it.nomerUnit || '', num(it.hmUnit), it.lokasi || '',
-                        it.materKompetensi || '', it.uraianLogbook || '', it.namaMentor || '', ev ? 'Sudah Dinilai' : 'Menunggu']);
-                        r.eachCell({ includeEmpty: true }, (c, col) => {
-                            c.border = border;
-                            c.alignment = { vertical: 'top', wrapText: true, horizontal: (col === 1 || col === 5 || col === 10) ? 'center' : 'left' };
+                    mg.dateGroups.forEach(dg => {
+                        const dr = ws.addRow([`${lbDateLong(dg.iso)}   (${dg.items.length} logbook)`]);
+                        ws.mergeCells(dr.number, 1, dr.number, LAST);
+                        const dc = ws.getCell(dr.number, 1);
+                        dc.font = { bold: true, color: { argb: NAVY } };
+                        dc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: SOFT } };
+                        dc.alignment = { vertical: 'middle', indent: 2 };
+                        dr.height = 18;
+
+                        dg.items.forEach((it, i) => {
+                            const ev = lbEvalOf(it);
+                            const r = ws.addRow([i + 1, it.idLogbook || '', it.modelUnit || '', it.nomerUnit || '', num(it.hmUnit), it.lokasi || '',
+                            it.materKompetensi || '', it.uraianLogbook || '', it.namaMentor || '', ev ? 'Sudah Dinilai' : 'Menunggu']);
+                            r.eachCell({ includeEmpty: true }, (c, col) => {
+                                c.border = border;
+                                c.alignment = { vertical: 'top', wrapText: true, horizontal: (col === 1 || col === 5 || col === 10) ? 'center' : 'left' };
+                            });
+                            r.getCell(10).font = { bold: true, color: { argb: ev ? 'FF166534' : 'FF92400E' } };
                         });
-                        r.getCell(10).font = { bold: true, color: { argb: ev ? 'FF166534' : 'FF92400E' } };
                     });
                 });
             });
@@ -13629,10 +13605,12 @@
         }
 
         // =========================================================================
-        // EVALUASI LOG BOOK OLEH MENTOR / SPV (SHEET: Evaluasi_Mentor)
+        // EVALUASI LOG BOOK OLEH MENTOR (LOGIN List_Mentor + TAMPILAN SUPER SIMPEL)
         // =========================================================================
 
+        const MENTOR_SESSION_KEY = 'sim_mentor_session';
         let currentMentorEvaluationLogbook = null;
+        let currentMentorExistingEval = null;
         let currentMentorRatings = {
             kedisiplinan: 'Baik',
             inisiatif: 'Baik',
@@ -13640,41 +13618,274 @@
             safety: 'Baik'
         };
 
+        function cleanLogbookId(raw) {
+            if (!raw) return '';
+            let s = String(raw).trim();
+            try { s = decodeURIComponent(s); } catch (e) { }
+            // Buang karakter tanda baca yang kadang ikut tersalin dari pesan WhatsApp
+            return s.replace(/^[\s"'`(\[]+|[\s"'`).,;!?\]\u200B-\u200D\uFEFF]+$/g, '').trim();
+        }
+
+        function getMentorSession() {
+            try {
+                const raw = sessionStorage.getItem(MENTOR_SESSION_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.id && parsed.token) return parsed;
+            } catch (e) { }
+            return null;
+        }
+
+        function setMentorSession(sess) {
+            try {
+                sessionStorage.setItem(MENTOR_SESSION_KEY, JSON.stringify(sess));
+            } catch (e) { }
+        }
+
+        function clearMentorSession() {
+            try { sessionStorage.removeItem(MENTOR_SESSION_KEY); } catch (e) { }
+        }
+
+        function toggleMentorLoginPassword() {
+            const inp = document.getElementById('mentor-login-password');
+            const ico = document.getElementById('mentor-login-pass-icon');
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (ico) ico.textContent = show ? 'visibility_off' : 'visibility';
+        }
+
+        function setMentorLoginError(msg) {
+            const el = document.getElementById('mentor-login-error');
+            if (!el) return;
+            if (msg) {
+                el.textContent = msg;
+                el.classList.remove('hidden');
+            } else {
+                el.textContent = '';
+                el.classList.add('hidden');
+            }
+        }
+
+        function updateMentorAuthUI() {
+            const sess = getMentorSession();
+            const loginCard = document.getElementById('mentor-login-card');
+            const evalForm = document.getElementById('form-evaluasi-mentor');
+            const verifiedLbl = document.getElementById('eval-mentor-verified-label');
+            const hiddenId = document.getElementById('eval-mentor-id');
+            const hiddenNama = document.getElementById('eval-mentor-nama');
+
+            if (sess) {
+                if (loginCard) loginCard.classList.add('hidden');
+                if (evalForm) evalForm.classList.remove('hidden');
+                if (verifiedLbl) verifiedLbl.textContent = `${sess.nama} (${sess.id})`;
+                if (hiddenId) hiddenId.value = sess.id;
+                if (hiddenNama) hiddenNama.value = sess.nama;
+                setMentorLoginError('');
+            } else {
+                if (loginCard) loginCard.classList.remove('hidden');
+                if (evalForm) evalForm.classList.add('hidden');
+                if (hiddenId) hiddenId.value = '';
+                if (hiddenNama) hiddenNama.value = '';
+            }
+        }
+
+        let mentorRegisterMode = false;
+
+        function resetMentorRegisterBox() {
+            mentorRegisterMode = false;
+            const box = document.getElementById('mentor-register-box');
+            const btn = document.getElementById('btn-mentor-login-submit');
+            if (box) box.classList.add('hidden');
+            if (btn && !btn.disabled) {
+                btn.innerHTML = `<span class="material-symbols-outlined text-[18px]">login</span><span>Masuk &amp; Nilai</span>`;
+            }
+        }
+
+        function isValidMentorIdTemplate(rawId) {
+            const id = String(rawId || '').trim().toUpperCase();
+            return /^[A-Z]{2,6}(?:-[A-Z]{1,6})?\d{4,12}$/.test(id);
+        }
+
+        function isValidBirthDatePassword(rawPass) {
+            const p = String(rawPass || '').trim();
+            if (!/^\d{8}$/.test(p)) return false;
+            const dd = parseInt(p.slice(0, 2), 10);
+            const mm = parseInt(p.slice(2, 4), 10);
+            const yyyy = parseInt(p.slice(4, 8), 10);
+            if (yyyy < 1940 || yyyy > 2012 || mm < 1 || mm > 12 || dd < 1 || dd > 31) return false;
+            const dt = new Date(yyyy, mm - 1, dd);
+            return dt.getFullYear() === yyyy && dt.getMonth() === (mm - 1) && dt.getDate() === dd;
+        }
+
+        async function handleMentorPortalLogin(e) {
+            e.preventDefault();
+            const idEl = document.getElementById('mentor-login-id');
+            const passEl = document.getElementById('mentor-login-password');
+            const regBox = document.getElementById('mentor-register-box');
+            const regNamaEl = document.getElementById('mentor-register-nama');
+            const btn = document.getElementById('btn-mentor-login-submit');
+            const idMentor = (idEl ? idEl.value : '').trim().toUpperCase();
+            const password = (passEl ? passEl.value : '').trim();
+            if (idEl) idEl.value = idMentor;
+
+            if (!idMentor || !password) {
+                setMentorLoginError('ID Mentor dan password wajib diisi.');
+                return;
+            }
+            if (!appState.appscriptUrl) {
+                setMentorLoginError('URL server Apps Script belum tersedia.');
+                return;
+            }
+
+            const payload = { id_mentor: idMentor, password: password };
+            if (mentorRegisterMode) {
+                const namaMentor = (regNamaEl ? regNamaEl.value : '').trim();
+                if (!isValidMentorIdTemplate(idMentor)) {
+                    setMentorLoginError('Format ID tidak sesuai. Gunakan ID lengkap seperti MMI12312, EL-CV21093434, atau PGP2601221.');
+                    return;
+                }
+                if (!isValidBirthDatePassword(password)) {
+                    setMentorLoginError('Format password harus tanggal lahir valid DDMMYYYY (8 digit: tanggal, bulan, tahun). Contoh: 20051999.');
+                    return;
+                }
+                if (namaMentor.length < 3) {
+                    setMentorLoginError('Isi Nama Lengkap Mentor (minimal 3 karakter) untuk mendaftar.');
+                    if (regNamaEl) regNamaEl.focus();
+                    return;
+                }
+                payload.registerIfMissing = true;
+                payload.nama_mentor = namaMentor;
+            }
+
+            setMentorLoginError('');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>${mentorRegisterMode ? 'Mendaftarkan...' : 'Memverifikasi...'}</span>`;
+            }
+
+            let keepRegisterBtn = false;
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 20000);
+            try {
+                const res = await fetch(appState.appscriptUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    signal: ctrl.signal,
+                    body: JSON.stringify({
+                        action: 'loginMentor',
+                        data: payload
+                    })
+                });
+                const json = await res.json();
+                if (json && json.status === 'success' && json.mentor && json.token) {
+                    resetMentorRegisterBox();
+                    setMentorSession({
+                        id: json.mentor.id,
+                        nama: json.mentor.nama,
+                        jabatan: json.mentor.jabatan || 'Mentor',
+                        token: json.token
+                    });
+                    if (passEl) passEl.value = '';
+                    updateMentorAuthUI();
+                    updateMentorCatatanHint();
+                    showToast(
+                        json.registered ? 'Mentor Terdaftar & Login' : 'Login Mentor Berhasil',
+                        json.registered
+                            ? `${json.mentor.nama} (${json.mentor.id}) tersimpan di List_Mentor.`
+                            : `Selamat datang, ${json.mentor.nama}.`
+                    );
+                } else if (json && json.status === 'mentor_not_found') {
+                    mentorRegisterMode = true;
+                    keepRegisterBtn = true;
+                    if (regBox) regBox.classList.remove('hidden');
+                    if (regNamaEl && !regNamaEl.value.trim() && currentMentorEvaluationLogbook && currentMentorEvaluationLogbook.namaMentor) {
+                        regNamaEl.value = currentMentorEvaluationLogbook.namaMentor;
+                    }
+                    if (regNamaEl) regNamaEl.focus();
+                    setMentorLoginError(json.message || 'ID belum terdaftar di List_Mentor.');
+                    if (btn) {
+                        btn.innerHTML = `<span class="material-symbols-outlined text-[18px]">person_add</span><span>Daftar &amp; Nilai</span>`;
+                    }
+                } else {
+                    setMentorLoginError((json && json.message) || 'ID Mentor atau password tidak cocok.');
+                }
+            } catch (err) {
+                setMentorLoginError('Gagal menghubungi server. Periksa koneksi internet Anda lalu coba lagi.');
+            } finally {
+                clearTimeout(timer);
+                if (btn) {
+                    btn.disabled = false;
+                    if (!keepRegisterBtn && !mentorRegisterMode) {
+                        btn.innerHTML = origHtml;
+                    }
+                }
+            }
+        }
+
+        function logoutMentorPortal() {
+            const sess = getMentorSession();
+            if (sess && sess.token && appState.appscriptUrl) {
+                fetch(appState.appscriptUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'logoutMentor', data: { mentorToken: sess.token } })
+                }).catch(() => { });
+            }
+            clearMentorSession();
+            updateMentorAuthUI();
+            const passEl = document.getElementById('mentor-login-password');
+            if (passEl) passEl.value = '';
+            showToast('Keluar', 'Sesi mentor telah ditutup.');
+        }
+
         function getStarString(val) {
-            if (val === 'Kurang') return '⭐';
-            if (val === 'Cukup') return '⭐⭐';
-            return '⭐⭐⭐';
+            if (val === 'Kurang') return '1⭐';
+            if (val === 'Cukup') return '2⭐';
+            if (val === 'Sangat Baik') return '4⭐';
+            return '3⭐';
+        }
+
+        function updateMentorCatatanHint() {
+            const hint = document.getElementById('eval-mentor-catatan-hint');
+            if (!hint) return;
+            const allBaik = (
+                currentMentorRatings.kedisiplinan === 'Baik' &&
+                currentMentorRatings.inisiatif === 'Baik' &&
+                currentMentorRatings.pemahaman === 'Baik' &&
+                currentMentorRatings.safety === 'Baik'
+            );
+            if (allBaik) {
+                hint.textContent = 'Wajib diisi (semua Baik)';
+                hint.className = 'text-[10px] font-semibold text-amber-700';
+            } else {
+                hint.textContent = 'Opsional';
+                hint.className = 'text-[10px] font-medium text-slate-400';
+            }
         }
 
         function renderMentorAspectGroup(aspect, currentValue) {
             const options = [
-                { val: 'Kurang', stars: '⭐', desc: '1 Bintang' },
-                { val: 'Cukup', stars: '⭐⭐', desc: '2 Bintang' },
-                { val: 'Baik', stars: '⭐⭐⭐', desc: '3 Bintang' }
+                { val: 'Kurang', num: '1', label: 'Kurang' },
+                { val: 'Cukup', num: '2', label: 'Cukup' },
+                { val: 'Baik', num: '3', label: 'Baik' },
+                { val: 'Sangat Baik', num: '4', label: 'S. Baik' }
             ];
 
             return options.map(opt => {
                 const isSelected = (opt.val === currentValue);
-                let activeStyle = '';
+                let activeStyle = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
                 if (isSelected) {
-                    if (opt.val === 'Baik') {
-                        activeStyle = 'bg-emerald-600 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-500 font-bold';
-                    } else if (opt.val === 'Cukup') {
-                        activeStyle = 'bg-sky-600 text-white border-sky-700 shadow-xs ring-2 ring-sky-500 font-bold';
-                    } else {
-                        activeStyle = 'bg-amber-600 text-white border-amber-700 shadow-xs ring-2 ring-amber-500 font-bold';
-                    }
-                } else {
-                    activeStyle = 'bg-surface-container-lowest text-on-surface border-surface-container-high hover:bg-surface-container';
+                    if (opt.val === 'Sangat Baik') activeStyle = 'bg-teal-700 text-white border-teal-800 shadow-xs font-bold';
+                    else if (opt.val === 'Baik') activeStyle = 'bg-emerald-600 text-white border-emerald-700 shadow-xs font-bold';
+                    else if (opt.val === 'Cukup') activeStyle = 'bg-sky-600 text-white border-sky-700 shadow-xs font-bold';
+                    else activeStyle = 'bg-amber-600 text-white border-amber-700 shadow-xs font-bold';
                 }
-
-                return `
-      <button type="button" onclick="selectMentorAspectRating('${aspect}', '${opt.val}')" class="p-1.5 sm:p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 active:scale-95 ${activeStyle}">
-        <span class="text-[11px] sm:text-xs font-bold leading-tight">${opt.val}</span>
-        <span class="text-xs sm:text-sm tracking-tight">${opt.stars}</span>
-        <span class="text-[8px] sm:text-[9px] opacity-75 font-mono">${opt.desc}</span>
-      </button>
-    `;
+                return `<button type="button" onclick="selectMentorAspectRating('${aspect}', '${opt.val}')" class="py-2 px-1 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center leading-tight active:scale-95 ${activeStyle}">
+                    <span class="text-xs font-mono font-bold">${opt.num}</span>
+                    <span class="text-[10px] mt-0.5">${opt.label}</span>
+                </button>`;
             }).join('');
         }
 
@@ -13686,162 +13897,188 @@
             const badge = document.getElementById(`badge-val-${aspect}`);
             if (badge) {
                 const val = currentMentorRatings[aspect];
-                const stars = getStarString(val);
-                badge.textContent = `${val} (${stars})`;
-                if (val === 'Baik') badge.className = 'text-xs font-mono font-bold text-emerald-800';
-                else if (val === 'Cukup') badge.className = 'text-xs font-mono font-bold text-sky-800';
-                else badge.className = 'text-xs font-mono font-bold text-amber-800';
+                badge.textContent = `${val} (${getStarString(val)})`;
+                if (val === 'Sangat Baik') badge.className = 'text-[11px] font-mono font-bold text-teal-800';
+                else if (val === 'Baik') badge.className = 'text-[11px] font-mono font-bold text-emerald-800';
+                else if (val === 'Cukup') badge.className = 'text-[11px] font-mono font-bold text-sky-800';
+                else badge.className = 'text-[11px] font-mono font-bold text-amber-800';
             }
         }
 
         function selectMentorAspectRating(aspect, value) {
             currentMentorRatings[aspect] = value;
             updateMentorAspectUI(aspect);
+            updateMentorCatatanHint();
         }
 
         function renderEvaluasiMentorPage(entry, existingEval = null) {
             currentMentorEvaluationLogbook = entry;
+            currentMentorExistingEval = existingEval || null;
 
-            // 1. Identitas Peserta & Header
-            const idLogEl = document.getElementById('eval-view-id-logbook');
-            if (idLogEl) idLogEl.textContent = entry.idLogbook || '-';
+            const resolved = lbResolvePeserta(entry);
+            const displayNama = resolved.nama || entry.namaPeserta || '-';
+            const displayNip = resolved.nip || entry.idPeserta || '-';
 
-            const avatarEl = document.getElementById('eval-view-avatar');
-            if (avatarEl) {
-                const nameStr = lbResolvePeserta(entry).nama || 'MK';
-                avatarEl.textContent = nameStr.split(' ').slice(0, 2).map(n => n[0] || '').join('').toUpperCase() || 'MK';
-            }
-
-            const namaPesertaEl = document.getElementById('eval-view-nama-peserta');
-            if (namaPesertaEl) namaPesertaEl.textContent = lbResolvePeserta(entry).nama || '-';
-
-            const nipPesertaEl = document.getElementById('eval-view-nip-peserta');
-            if (nipPesertaEl) nipPesertaEl.textContent = `NIP: ${lbResolvePeserta(entry).nip || entry.idPeserta || '-'}`;
-
-            const matchedPeserta = (appState.peserta || []).find(p => p.nip === entry.idPeserta || p.id === entry.idPeserta || p.nip === lbResolvePeserta(entry).nip);
-            const posisiDeptEl = document.getElementById('eval-view-posisi-dept');
-            if (posisiDeptEl) {
-                const pos = matchedPeserta ? (matchedPeserta.posisi || 'Mekanik') : 'Mekanik Alat Berat';
-                const dept = matchedPeserta ? (matchedPeserta.departemen || 'Engineering') : 'Maintenance';
-                posisiDeptEl.textContent = `${pos} • ${dept}`;
-            }
+            // 1. Identitas Log Book & Peserta
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('eval-view-id-logbook', entry.idLogbook || '-');
+            setTxt('eval-view-avatar', displayNama.split(/\s+/).slice(0, 2).map(n => n[0] || '').join('').toUpperCase() || 'MK');
+            setTxt('eval-view-nama-peserta', displayNama);
+            setTxt('eval-view-nip-peserta', `NIP: ${displayNip}`);
+            setTxt('eval-view-hm', `${entry.hmUnit || '0'} HM`);
+            setTxt('eval-view-nomer-unit', entry.nomerUnit || 'UNIT');
+            setTxt('eval-view-model-unit', entry.modelUnit || '-');
+            setTxt('eval-view-materi', entry.materKompetensi || '-');
+            setTxt('eval-view-uraian', entry.uraianLogbook || '-');
+            setTxt('eval-view-keterangan', entry.keterangan || '-');
 
             const dateEl = document.getElementById('eval-view-date');
-            if (dateEl) dateEl.innerHTML = `<span class="material-symbols-outlined text-[14px]">calendar_today</span><span>${escapeHtml(entry.date || '-')}</span>`;
+            if (dateEl) dateEl.innerHTML = `<span class="material-symbols-outlined text-[14px] text-emerald-700">calendar_today</span><span>${escapeHtml(entry.date ? lbDateLong(entry.date) : '-')}</span>`;
 
             const lokasiEl = document.getElementById('eval-view-lokasi');
-            if (lokasiEl) lokasiEl.innerHTML = `<span class="material-symbols-outlined text-[14px]">location_on</span><span>${escapeHtml(entry.lokasi || 'Workshop')}</span>`;
+            if (lokasiEl) lokasiEl.innerHTML = `<span class="material-symbols-outlined text-[14px] text-slate-400">location_on</span><span>${escapeHtml(entry.lokasi || 'Workshop')}</span>`;
 
-            // 2. Unit & Materi
-            const hmEl = document.getElementById('eval-view-hm');
-            if (hmEl) hmEl.textContent = `${entry.hmUnit || '0'} HM`;
-
-            const nomerUnitEl = document.getElementById('eval-view-nomer-unit');
-            if (nomerUnitEl) nomerUnitEl.textContent = entry.nomerUnit || 'UNIT';
-
-            const modelUnitEl = document.getElementById('eval-view-model-unit');
-            if (modelUnitEl) modelUnitEl.textContent = entry.modelUnit || '-';
-
-            const materiEl = document.getElementById('eval-view-materi');
-            if (materiEl) materiEl.textContent = entry.materKompetensi || '-';
-
-            const uraianEl = document.getElementById('eval-view-uraian');
-            if (uraianEl) uraianEl.textContent = entry.uraianLogbook || '-';
-
-            const ketEl = document.getElementById('eval-view-keterangan');
-            if (ketEl) ketEl.textContent = entry.keterangan || 'Selesai';
-
-            // 3. Form Evaluasi Mentor
-            const mentorNamaInput = document.getElementById('eval-mentor-nama');
-            if (mentorNamaInput) {
-                mentorNamaInput.value = (existingEval && existingEval.namaMentor) ? existingEval.namaMentor : (entry.namaMentor || (appState.currentUser ? appState.currentUser.nama : ''));
-            }
-
-            const mentorIdInput = document.getElementById('eval-mentor-id');
-            if (mentorIdInput) {
-                mentorIdInput.value = (existingEval && existingEval.idMentor) ? existingEval.idMentor : (appState.currentUser && appState.currentUser.id ? appState.currentUser.id : 'MNT-01');
-            }
-
-            // Set Ratings
+            // 2. Pre-fill nilai jika sudah pernah dinilai
             currentMentorRatings = {
                 kedisiplinan: (existingEval && existingEval.nilaiKedisiplinan) ? existingEval.nilaiKedisiplinan : 'Baik',
                 inisiatif: (existingEval && existingEval.nilaiInisiatif) ? existingEval.nilaiInisiatif : 'Baik',
                 pemahaman: (existingEval && existingEval.nilaiPemahaman) ? existingEval.nilaiPemahaman : 'Baik',
                 safety: (existingEval && existingEval.nilaiSafety) ? existingEval.nilaiSafety : 'Baik'
             };
-
-            updateMentorAspectUI('kedisiplinan');
-            updateMentorAspectUI('inisiatif');
-            updateMentorAspectUI('pemahaman');
-            updateMentorAspectUI('safety');
+            ['kedisiplinan', 'inisiatif', 'pemahaman', 'safety'].forEach(updateMentorAspectUI);
+            updateMentorCatatanHint();
 
             const catatanInput = document.getElementById('eval-mentor-catatan');
             if (catatanInput) {
                 catatanInput.value = (existingEval && existingEval.catatanMentor) ? existingEval.catatanMentor : '';
             }
 
-            // 4. Status Banner
+            // 3. Status Banner & Tombol Simpan
             const alertBanner = document.getElementById('mentor-eval-alert-already-evaluated');
             const statusBadge = document.getElementById('mentor-eval-status-badge');
             const alertSummary = document.getElementById('mentor-eval-already-summary');
+            const submitBtn = document.getElementById('btn-submit-evaluasi-mentor');
 
             if (existingEval) {
                 if (alertBanner) alertBanner.classList.remove('hidden');
                 if (statusBadge) {
-                    statusBadge.textContent = 'Sudah Dinilai Mentor';
-                    statusBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold';
+                    statusBadge.textContent = 'Sudah Dinilai';
+                    statusBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold';
                 }
                 if (alertSummary) {
-                    const kedStars = getStarString(existingEval.nilaiKedisiplinan);
-                    const inStars = getStarString(existingEval.nilaiInisiatif);
-                    const pemStars = getStarString(existingEval.nilaiPemahaman);
-                    const safStars = getStarString(existingEval.nilaiSafety);
-                    alertSummary.innerHTML = `
-        Dinilai oleh <strong>${escapeHtml(existingEval.namaMentor || 'Mentor')}</strong>:
-        Kedisiplinan ${kedStars}, Inisiatif ${inStars}, Pemahaman ${pemStars}, Safety ${safStars}.
-        ${existingEval.catatanMentor ? `<br><em>Catatan: "${escapeHtml(existingEval.catatanMentor)}"</em>` : ''}
-      `;
+                    alertSummary.innerHTML = `Oleh <strong>${escapeHtml(existingEval.namaMentor || existingEval.idMentor || 'Mentor')}</strong> — Disiplin: ${escapeHtml(existingEval.nilaiKedisiplinan)}, Inisiatif: ${escapeHtml(existingEval.nilaiInisiatif)}, Pemahaman: ${escapeHtml(existingEval.nilaiPemahaman)}, Safety: ${escapeHtml(existingEval.nilaiSafety)}.${existingEval.catatanMentor ? `<br><em>"${escapeHtml(existingEval.catatanMentor)}"</em>` : ''}`;
+                }
+                if (submitBtn) {
+                    submitBtn.innerHTML = `<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Perbarui Penilaian</span>`;
                 }
             } else {
                 if (alertBanner) alertBanner.classList.add('hidden');
                 if (statusBadge) {
-                    statusBadge.textContent = 'Menunggu Penilaian';
-                    statusBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold';
+                    statusBadge.textContent = 'Menunggu';
+                    statusBadge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold';
+                }
+                if (submitBtn) {
+                    submitBtn.innerHTML = `<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Simpan Penilaian</span>`;
                 }
             }
+
+            // 4. Tampilkan kartu Login atau Form Penilaian sesuai status login mentor
+            updateMentorAuthUI();
         }
 
-        async function openEvaluasiMentorForLogbook(idLogbook) {
+        async function openEvaluasiMentorForLogbook(rawIdLogbook) {
+            const idLogbook = cleanLogbookId(rawIdLogbook);
             if (!idLogbook) {
-                switchView('logbook');
+                switchView('evaluasi-mentor');
+                const nf = document.getElementById('mentor-eval-notfound');
+                const ld = document.getElementById('mentor-eval-loading');
+                const ct = document.getElementById('mentor-eval-content-grid');
+                if (ld) ld.classList.add('hidden');
+                if (ct) ct.classList.add('hidden');
+                if (nf) nf.classList.remove('hidden');
                 return;
             }
+
+            // Perbarui query string agar tahan refresh (diabaikan bila protokol file://)
+            try {
+                if (window.location.protocol !== 'file:' && window.history && window.history.replaceState) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('id_logbook', idLogbook);
+                    window.history.replaceState({}, '', url.toString());
+                }
+            } catch (eUrl) { }
 
             switchView('evaluasi-mentor');
 
             const loadingEl = document.getElementById('mentor-eval-loading');
             const notfoundEl = document.getElementById('mentor-eval-notfound');
             const contentEl = document.getElementById('mentor-eval-content-grid');
+            const idViewEl = document.getElementById('eval-view-id-logbook');
+            if (idViewEl) idViewEl.textContent = idLogbook;
 
             if (loadingEl) loadingEl.classList.remove('hidden');
             if (notfoundEl) notfoundEl.classList.add('hidden');
             if (contentEl) contentEl.classList.add('hidden');
 
-            let entry = (appState.logbook || []).find(it => it.idLogbook === idLogbook);
+            const targetLow = idLogbook.toLowerCase();
+            let entry = null;
+            let existingEval = null;
 
-            // Jika belum ada di memori lokal (misal dibuka pertama kali via WhatsApp di HP mentor)
+            // 1. Prioritas utama: endpoint cepat & akurat getLogBookDetail (1 request saja, case-insensitive)
+            if (appState.appscriptUrl) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 15000);
+                try {
+                    const sep = appState.appscriptUrl.includes('?') ? '&' : '?';
+                    const resp = await fetch(`${appState.appscriptUrl}${sep}action=getLogBookDetail&id=${encodeURIComponent(idLogbook)}&_t=${Date.now()}`, { signal: ctrl.signal });
+                    if (resp.ok) {
+                        const json = await resp.json();
+                        if (json && json.status === 'success' && json.data && json.data.logbook) {
+                            entry = json.data.logbook;
+                            if (json.data.peserta && json.data.peserta.nama && !entry.namaPeserta) {
+                                entry.namaPeserta = json.data.peserta.nama;
+                            }
+                            existingEval = json.data.evaluasi || null;
+                            // Sinkronkan ke cache lokal
+                            const lbIdx = (appState.logbook || []).findIndex(it => String(it.idLogbook || '').trim().toLowerCase() === targetLow);
+                            if (lbIdx >= 0) appState.logbook[lbIdx] = entry;
+                            else appState.logbook.unshift(entry);
+                            if (existingEval) {
+                                const evIdx = (appState.evaluasiMentor || []).findIndex(ev => String(ev.idLogbook || '').trim().toLowerCase() === targetLow);
+                                if (evIdx >= 0) appState.evaluasiMentor[evIdx] = existingEval;
+                                else appState.evaluasiMentor.unshift(existingEval);
+                            }
+                        } else if (json && json.status === 'notfound') {
+                            entry = null;
+                        }
+                    }
+                } catch (eDetail) {
+                    console.warn('getLogBookDetail fallback:', eDetail);
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            // 2. Fallback: cari di memori lokal (case-insensitive)
+            if (!entry) {
+                entry = (appState.logbook || []).find(it => String(it.idLogbook || '').trim().toLowerCase() === targetLow) || null;
+            }
+
+            // 3. Fallback bila belum ada di lokal (atau server lama belum punya getLogBookDetail)
             if (!entry) {
                 try {
                     await syncLogBookFromGSheets(false);
-                    entry = (appState.logbook || []).find(it => it.idLogbook === idLogbook);
+                    entry = (appState.logbook || []).find(it => String(it.idLogbook || '').trim().toLowerCase() === targetLow) || null;
                 } catch (e) {
                     console.warn('Fresh fetch Log_Book for mentor eval failed:', e);
                 }
             }
 
-            // Cek apakah sudah pernah dinilai di Evaluasi_Mentor
-            let existingEval = (appState.evaluasiMentor || []).find(ev => ev.idLogbook === idLogbook);
+            // 4. Cek evaluasi lokal / Gviz bila belum dapat dari getLogBookDetail
             if (!existingEval) {
+                existingEval = (appState.evaluasiMentor || []).find(ev => String(ev.idLogbook || '').trim().toLowerCase() === targetLow) || null;
+            }
+            if (!existingEval && entry) {
                 try {
                     const evalTable = await fetchSheetViaGvizRaw('Evaluasi_Mentor');
                     if (evalTable && evalTable.rows && evalTable.rows.length > 0) {
@@ -13861,10 +14098,10 @@
                                 catatanMentor: c[7] ? String(c[7].v || '').trim() : '',
                                 timestamp: c[8] ? String(c[8].v || '').trim() : ''
                             };
-                            if (!appState.evaluasiMentor.some(x => x.idLogbook === evParsed.idLogbook)) {
+                            if (!appState.evaluasiMentor.some(x => String(x.idLogbook || '').trim().toLowerCase() === idL.toLowerCase())) {
                                 appState.evaluasiMentor.push(evParsed);
                             }
-                            if (evParsed.idLogbook === idLogbook) {
+                            if (idL.toLowerCase() === targetLow) {
                                 existingEval = evParsed;
                             }
                         });
@@ -13880,20 +14117,23 @@
             if (entry) {
                 if (contentEl) contentEl.classList.remove('hidden');
                 renderEvaluasiMentorPage(entry, existingEval);
-                showToast('Log Book Terbuka', `Menampilkan rincian praktik ${lbResolvePeserta(entry).nama} (${idLogbook}).`);
             } else {
+                const manualInp = document.getElementById('input-manual-id-logbook');
+                if (manualInp) manualInp.value = idLogbook;
                 if (notfoundEl) notfoundEl.classList.remove('hidden');
-                showToast('Log Book Tidak Ditemukan', `ID ${idLogbook} tidak ditemukan di sistem.`, true);
+                showToast('Tidak Ditemukan', `ID ${idLogbook} tidak ada di Log_Book.`, true);
             }
         }
 
         function enableEditMentorEvaluation() {
-            const catatanInput = document.getElementById('eval-mentor-catatan');
-            if (catatanInput) {
-                catatanInput.focus();
-                catatanInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            updateMentorAuthUI();
+            const target = getMentorSession()
+                ? document.getElementById('eval-mentor-catatan')
+                : document.getElementById('mentor-login-id');
+            if (target) {
+                target.focus();
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
-            showToast('Mode Edit', 'Silakan perbarui skala bintang atau catatan mentor di formulir.');
         }
 
         async function handleSaveMentorEvaluation(e) {
@@ -13903,30 +14143,44 @@
                 return;
             }
 
-            const idLogbook = currentMentorEvaluationLogbook.idLogbook;
-            const idMentor = document.getElementById('eval-mentor-id').value.trim() || 'MNT-01';
-            const namaMentor = document.getElementById('eval-mentor-nama').value.trim();
-            const catatan = document.getElementById('eval-mentor-catatan').value.trim();
+            const sess = getMentorSession();
+            if (!sess) {
+                updateMentorAuthUI();
+                setMentorLoginError('Silakan login menggunakan ID Mentor dan password terlebih dahulu.');
+                return;
+            }
 
-            if (!namaMentor) {
-                showToast('Validasi Gagal', 'Nama Mentor / SPV wajib diisi.', true);
+            const idLogbook = currentMentorEvaluationLogbook.idLogbook;
+            const catatan = (document.getElementById('eval-mentor-catatan')?.value || '').trim();
+            const allBaik = (
+                currentMentorRatings.kedisiplinan === 'Baik' &&
+                currentMentorRatings.inisiatif === 'Baik' &&
+                currentMentorRatings.pemahaman === 'Baik' &&
+                currentMentorRatings.safety === 'Baik'
+            );
+            if (allBaik && !catatan) {
+                showToast('Catatan Wajib Diisi', 'Karena semua aspek bernilai "Baik", isi catatan singkat terlebih dahulu.', true);
+                const catEl = document.getElementById('eval-mentor-catatan');
+                if (catEl) catEl.focus();
                 return;
             }
 
             const submitBtn = document.getElementById('btn-submit-evaluasi-mentor');
+            const prevBtnHtml = submitBtn ? submitBtn.innerHTML : '';
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Menyimpan ke Spreadsheet...</span>`;
+                submitBtn.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Menyimpan...</span>`;
             }
 
             const nowIso = new Date().toISOString();
             const evalPayload = {
                 idLogbook: idLogbook,
                 id_logbook: idLogbook,
-                idMentor: idMentor,
-                id_mentor: idMentor,
-                namaMentor: namaMentor,
-                nama_mentor: namaMentor,
+                idMentor: sess.id,
+                id_mentor: sess.id,
+                namaMentor: sess.nama,
+                nama_mentor: sess.nama,
+                mentorToken: sess.token,
                 nilaiKedisiplinan: currentMentorRatings.kedisiplinan,
                 nilai_kedisiplinan: currentMentorRatings.kedisiplinan,
                 nilaiInisiatif: currentMentorRatings.inisiatif,
@@ -13940,48 +14194,67 @@
                 timestamp: nowIso
             };
 
-            // Simpan / perbarui di appState.evaluasiMentor
-            const existingIdx = appState.evaluasiMentor.findIndex(ev => ev.idLogbook === idLogbook);
-            if (existingIdx >= 0) {
-                appState.evaluasiMentor[existingIdx] = evalPayload;
-            } else {
-                appState.evaluasiMentor.unshift(evalPayload);
-            }
-            safeStorageSet('sim_evaluasi_mentor', JSON.stringify(appState.evaluasiMentor));
-
-            // Update keterangan di local logbook
-            currentMentorEvaluationLogbook.keterangan = 'Sudah Dinilai Mentor';
-            const lbIdx = appState.logbook.findIndex(l => l.idLogbook === idLogbook);
-            if (lbIdx >= 0) {
-                appState.logbook[lbIdx].keterangan = 'Sudah Dinilai Mentor';
-                safeStorageSet('sim_logbook', JSON.stringify(appState.logbook));
-            }
-
-            // Kirim ke Google Apps Script melalui Outbox tahan offline & tunggu konfirmasi
-            let evalSynced = false;
-            if (appState.appscriptUrl) {
-                enqueue('submitEvaluasiMentor', evalPayload);
-                let waitLoops = 0;
-                while (flushing && waitLoops < 40) {
-                    await new Promise(r => setTimeout(r, 250));
-                    waitLoops++;
+            try {
+                if (!appState.appscriptUrl) {
+                    showToast('Server Tidak Tersedia', 'URL Apps Script belum diatur.', true);
+                    return;
                 }
-                await flushOutbox();
-                evalSynced = !getOutbox().some(i => i.action === 'submitEvaluasiMentor' && i.payload && (i.payload.idLogbook === idLogbook || i.payload.id_logbook === idLogbook));
-            }
 
-            if (evalSynced) {
-                showToast('Penilaian Berhasil Disimpan', `Evaluasi untuk ${lbResolvePeserta(currentMentorEvaluationLogbook).nama} telah dicatat ke sheet Evaluasi_Mentor.`);
-            } else {
-                showToast('Tersimpan Lokal (Menunggu Koneksi)', 'Evaluasi mentor aman di perangkat dan akan otomatis terkirim ke Spreadsheet saat koneksi pulih.', true);
-            }
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 25000);
+                let json = null;
+                try {
+                    const res = await fetch(appState.appscriptUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        signal: ctrl.signal,
+                        body: JSON.stringify({ action: 'submitEvaluasiMentor', data: evalPayload })
+                    });
+                    json = await res.json();
+                } finally {
+                    clearTimeout(timer);
+                }
 
-            // Render status alert sudah dinilai
-            renderEvaluasiMentorPage(currentMentorEvaluationLogbook, evalPayload);
+                if (json && json.status === 'unauthorized_mentor') {
+                    clearMentorSession();
+                    updateMentorAuthUI();
+                    setMentorLoginError(json.message || 'Sesi mentor berakhir. Silakan masuk ulang.');
+                    return;
+                }
 
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span class="material-symbols-outlined text-[18px]">verified</span><span>Perbarui Penilaian Mentor</span>`;
+                if (json && json.status === 'success') {
+                    evalPayload.idMentor = json.id_mentor || sess.id;
+                    evalPayload.id_mentor = evalPayload.idMentor;
+                    evalPayload.namaMentor = json.nama_mentor || sess.nama;
+                    evalPayload.nama_mentor = evalPayload.namaMentor;
+
+                    const existingIdx = appState.evaluasiMentor.findIndex(ev => String(ev.idLogbook || '').trim().toLowerCase() === idLogbook.toLowerCase());
+                    if (existingIdx >= 0) appState.evaluasiMentor[existingIdx] = evalPayload;
+                    else appState.evaluasiMentor.unshift(evalPayload);
+                    safeStorageSet('sim_evaluasi_mentor', JSON.stringify(appState.evaluasiMentor));
+
+                    // Jangan timpa kolom keterangan asli (RFU/Service Ready)
+                    currentMentorEvaluationLogbook.statusPenilaian = 'Sudah Dinilai Mentor';
+                    const lbIdx = appState.logbook.findIndex(l => String(l.idLogbook || '').trim().toLowerCase() === idLogbook.toLowerCase());
+                    if (lbIdx >= 0) {
+                        appState.logbook[lbIdx].statusPenilaian = 'Sudah Dinilai Mentor';
+                        safeStorageSet('sim_logbook', JSON.stringify(appState.logbook));
+                    }
+
+                    renderEvaluasiMentorPage(currentMentorEvaluationLogbook, evalPayload);
+                    showToast('Tersimpan', `Penilaian untuk ${lbResolvePeserta(currentMentorEvaluationLogbook).nama} berhasil disimpan.`);
+                } else {
+                    showToast('Gagal Menyimpan', (json && json.message) || 'Penilaian ditolak server.', true);
+                }
+            } catch (err) {
+                showToast('Koneksi Bermasalah', 'Tidak dapat terhubung ke server. Penilaian belum terkirim — silakan coba lagi.', true);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = currentMentorExistingEval
+                        ? `<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Perbarui Penilaian</span>`
+                        : (prevBtnHtml || `<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Simpan Penilaian</span>`);
+                }
             }
         }
 
@@ -15222,11 +15495,12 @@
                         const isPass = liveM.isPass;
                         const isActive = h.idAsesmen === activeId;
                         return `
-          <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg ${isActive ? 'bg-primary/5 border border-primary/20' : 'bg-surface-container-low/70'}">
+          <button type="button" onclick="editAssessmentByNip('${escHtml(candidate.nip)}', '${escHtml(h.idAsesmen || '')}')" class="w-full text-left flex items-center justify-between gap-2 text-[11px] px-2.5 py-2 rounded-lg transition-colors cursor-pointer ${isActive ? 'bg-primary/10 border border-primary/30' : 'bg-surface-container-low/70 hover:bg-blue-50 border border-transparent hover:border-blue-200'}" title="Klik untuk membuka & meninjau/revisi sesi ini">
             <div class="flex items-center gap-2 min-w-0 flex-wrap">
               <span class="font-mono font-semibold text-primary">${escHtml(h.tanggal || '-')}</span>
               <span class="font-mono text-[10px] text-outline truncate">${escHtml(h.idAsesmen || '-')}</span>
               <span class="text-on-surface-variant truncate">${escHtml(h.assesment || '-')}</span>
+              ${isActive ? '<span class="px-1.5 py-0.5 rounded bg-primary text-white text-[9px] font-bold">Aktif</span>' : '<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-primary text-[9px] font-semibold">Buka</span>'}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="font-mono font-bold text-primary">${s.toFixed(1)}</span>
@@ -15235,7 +15509,7 @@
                 <span>${escHtml(h.statusKelulusan || (isPass ? 'Kompeten' : 'Perlu Pembinaan'))}</span>
               </span>
             </div>
-          </div>
+          </button>
         `;
                     }).join('');
                 }
@@ -15321,7 +15595,8 @@
 
             const pct = totalCount > 0 ? Math.round((ratedCount / totalCount) * 100) : 0;
             const isFinalize = Boolean(options.finalize);
-            const isCompleted = isFinalize || (pct === 100);
+            // Status Final / Selesai hanya sah bila seluruh butir (100%) sudah dinilai
+            const isCompleted = (pct === 100);
             const cats = getCategoriesForActiveAssessment();
             let completedCats = 0;
             cats.forEach(cat => {
@@ -15394,21 +15669,22 @@
                 remidiKe: runLabel,
                 sesiAsesmen: runLabel,
                 isDraft: !isCompleted,
+                isFinal: isCompleted,
+                statusFinal: isCompleted,
+                cakupanPct: pct,
                 progressPct: pct,
                 ratedCount: ratedCount,
                 totalCount: totalCount
             };
 
-            const allTotal = appState.competencies.length;
-            const allRated = appState.competencies.filter(c => appState.evalScores[c.id] !== undefined).length;
-            const allPct = allTotal > 0 ? Math.round((allRated / allTotal) * 100) : 0;
             const pesertaStatus = isCompleted
                 ? ((hasFailedOrUnrated || avg < PASS_MIN_SCORE) ? 'Perlu Pembinaan' : 'Selesai')
-                : `Sedang Diases (${allPct}%)`;
+                : (hasBelowThree ? 'Perlu Pembinaan' : 'Sedang Diases');
             candidate.status = pesertaStatus;
-            candidate.progressPct = isCompleted ? 100 : allPct;
-            candidate.ratedCount = allRated;
-            candidate.totalCount = allTotal;
+            candidate.progressPct = isCompleted ? 100 : pct;
+            candidate.progres = `${ratedCount}/${totalCount} (${pct}%)`;
+            candidate.ratedCount = ratedCount;
+            candidate.totalCount = totalCount;
             candidate.lastScore = Number(avg.toFixed(2));
             candidate.lastUpdated = new Date().toISOString();
             safeStorageSet('sim_peserta', JSON.stringify(appState.peserta));
@@ -15431,19 +15707,29 @@
             safeStorageSet(`sim_eval_ts_${candidate.nip}`, String(Date.now()));
 
             clearTimeout(autoSaveTimer);
-            const assIds = new Set(getCompetenciesForActiveAssessment().map(c => c.id));
-            const pick = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => assIds.has(k)));
+            const assIds = new Set(getCompetenciesForActiveAssessment().map(c => String(c.id)));
+            const pick = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => assIds.has(String(k))));
+            const pickedScores = pick(appState.evalScores);
+            const safeDraftScores = (Object.keys(pickedScores).length === 0 && ratedCount > 0)
+                ? (console.warn('[saveDraft] pickedScores kosong padahal ratedCount > 0; mengirim seluruh evalScores sebagai pengaman.'), appState.evalScores || {})
+                : pickedScores;
+            const pickedNotes = pick(appState.evalNotes);
             enqueue('saveDraft', {
+                idAsesmen: activeId,
                 assesment: appState.activeAssessment,
                 nip: candidate.nip, nama: candidate.nama, progressPct: pct, ratedCount, totalCount,
                 avgScore: Number(avg.toFixed(2)),
-                scoresJson: JSON.stringify(pick(appState.evalScores)), notesJson: JSON.stringify(pick(appState.evalNotes)),
+                scoresJson: JSON.stringify(safeDraftScores),
+                notesJson: JSON.stringify(Object.keys(pickedNotes).length ? pickedNotes : (appState.evalNotes || {})),
                 trainerId: newHasil.trainerId, trainerNama: newHasil.trainerNama,
                 status: pesertaStatus,
                 remidiKe: runLabel
             });
 
-            enqueue('submitHasil', newHasil);
+            // Kirim ke tab Hasil HANYA jika asesmen benar-benar final (100% dinilai); draf parsial tersimpan rapi di Draft_Asesmen
+            if (isCompleted) {
+                enqueue('submitHasil', newHasil);
+            }
             const sentPromise = flushOutbox();
 
             renderEvalHistoryBanner(candidate);
@@ -17600,11 +17886,51 @@
             renderCandidateCompetencyChart();
         }
 
-        function editAssessmentByNip(nip, targetIdAsesmen) {
+        function openPesertaHistory(pesertaId) {
+            const p = findCandidate(pesertaId);
+            if (!p) {
+                showToast('Kandidat Tidak Ditemukan', 'Data peserta tidak ditemukan.', true);
+                return;
+            }
+            openPenilaianForCandidate(p.id, true);
+            setTimeout(() => {
+                const banner = document.getElementById('eval-revision-banner');
+                if (banner && !banner.classList.contains('hidden')) {
+                    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    showToast('Riwayat Asesmen', `${p.nama} belum memiliki riwayat asesmen tersimpan.`);
+                }
+            }, 250);
+        }
+
+        async function editAssessmentByNip(nip, targetIdAsesmen) {
             if (targetIdAsesmen) {
                 safeStorageSet(`sim_eval_active_id_${nip}`, targetIdAsesmen);
-                const histScores = localStorage.getItem(`sim_eval_history_scores_${targetIdAsesmen}`);
-                const histNotes = localStorage.getItem(`sim_eval_history_notes_${targetIdAsesmen}`);
+                let histScores = localStorage.getItem(`sim_eval_history_scores_${targetIdAsesmen}`);
+                let histNotes = localStorage.getItem(`sim_eval_history_notes_${targetIdAsesmen}`);
+
+                // Bila rincian sesi lama belum ada di perangkat ini, tarik dari Spreadsheet (Draft_Asesmen via ID_Asesmen)
+                if ((!histScores || histScores === '{}') && appState.appscriptUrl) {
+                    try {
+                        const sep = appState.appscriptUrl.includes('?') ? '&' : '?';
+                        const ctrl = new AbortController();
+                        const timer = setTimeout(() => ctrl.abort(), 12000);
+                        const resp = await fetch(`${appState.appscriptUrl}${sep}action=getDraftById&idAsesmen=${encodeURIComponent(targetIdAsesmen)}&_t=${Date.now()}`, { signal: ctrl.signal });
+                        clearTimeout(timer);
+                        if (resp.ok) {
+                            const json = await resp.json();
+                            if (json && json.status === 'success' && json.data && json.data.scoresJson && json.data.scoresJson !== '{}') {
+                                histScores = json.data.scoresJson;
+                                histNotes = json.data.notesJson || '{}';
+                                safeStorageSet(`sim_eval_history_scores_${targetIdAsesmen}`, histScores);
+                                safeStorageSet(`sim_eval_history_notes_${targetIdAsesmen}`, histNotes);
+                            }
+                        }
+                    } catch (eDraft) {
+                        console.warn('getDraftById fallback:', eDraft);
+                    }
+                }
+
                 if (histScores) safeStorageSet(`sim_eval_scores_${nip}`, histScores);
                 if (histNotes) safeStorageSet(`sim_eval_notes_${nip}`, histNotes);
             }
@@ -19439,8 +19765,8 @@
       <div class="flex items-start justify-between gap-4 pb-4 border-b-2 border-primary">
         <div>
           <img src="Logo-MGR-Long-default.png" alt="Logo MGR" class="h-7 sm:h-8 w-auto object-contain mb-1.5" onerror="this.style.display='none'">
-          <div class="text-[10px] uppercase tracking-widest text-outline font-bold">Lembar Penilaian</div>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-primary leading-tight">Technician Capability Development Program</h2>
+          <div class="text-[10px] uppercase tracking-widest text-outline font-bold">Lembar Penilaian Assesment</div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-primary leading-tight">${escHtml((() => { const raw = (S.br && S.br.length > 0 && S.br[0].name) || (hasilRecord && hasilRecord.assesment) || p.posisi || ''; return (!raw || /^asses?ment\s*[-#]?\s*\d+$/i.test(String(raw).trim())) ? (p.posisi || mapAssesmentToCluster(raw) || 'Technician Capability Development Program') : raw; })())}</h2>
         </div>
         <div class="text-right shrink-0">
           <div class="text-[10px] text-outline">No. Dokumen Asesmen</div>
@@ -19690,7 +20016,7 @@
       </div>
 
       <div class="mt-5 pt-3 border-t border-surface-container-high text-[10px] text-on-surface-variant font-mono flex flex-wrap justify-between gap-2">
-        <span>Lembar Penilaian • Technician Capability Development Program</span>
+        <span>Lembar Penilaian Assesment • ${escHtml((() => { const raw = (S.br && S.br.length > 0 && S.br[0].name) || (hasilRecord && hasilRecord.assesment) || p.posisi || ''; return (!raw || /^asses?ment\s*[-#]?\s*\d+$/i.test(String(raw).trim())) ? (p.posisi || mapAssesmentToCluster(raw) || 'Technician Capability Development Program') : raw; })())}</span>
         <span>Halaman 2 dari 2</span>
       </div>
     </div>
@@ -20596,8 +20922,9 @@
                 return;
             }
 
-            // Cek apakah dibuka dari link WhatsApp Penilaian Log Book (?id_logbook=... atau ?id=...)
-            const targetIdLogbook = params.get('id_logbook') || params.get('idLogbook') || params.get('id');
+            // Cek apakah dibuka dari link WhatsApp Penilaian Log Book (?id_logbook=..., ?idLogbook=..., ?id=..., atau #id_logbook=...)
+            const hashParams = new URLSearchParams(String(window.location.hash || '').replace(/^#/, ''));
+            const targetIdLogbook = params.get('id_logbook') || params.get('idLogbook') || params.get('id') || hashParams.get('id_logbook') || hashParams.get('idLogbook');
             if (targetIdLogbook) {
                 openEvaluasiMentorForLogbook(targetIdLogbook);
                 return;

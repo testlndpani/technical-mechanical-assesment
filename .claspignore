@@ -1,0 +1,4 @@
+# Only files inside rootDir (gas_deploy/) are scanned by clasp.
+# Keep this empty or list patterns relative to gas_deploy/.
+*.bak
+*.tmp
