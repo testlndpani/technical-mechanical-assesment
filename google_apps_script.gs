@@ -576,7 +576,20 @@ function doGet(e) {
       try {
         var htmlName = (page === "admin") ? "admin" : "index";
         var htmlTitle = (page === "admin") ? "Admin Panel - MECAS" : "MECAS - Sistem Asesmen Mekanik";
-        return HtmlService.createHtmlOutputFromFile(htmlName)
+        var outHtml = HtmlService.createHtmlOutputFromFile(htmlName).getContent();
+        if (htmlName === "index" && e && e.parameter) {
+          var gasParams = {
+            id_logbook: String(e.parameter.id_logbook || "").trim(),
+            idLogbook: String(e.parameter.idLogbook || "").trim(),
+            id: String(e.parameter.id || "").trim(),
+            kode: String(e.parameter.kode || "").trim()
+          };
+          var injectTag = "<script>window.__GAS_PARAMS__=" + JSON.stringify(gasParams).replace(/</g, "\\u003c") + ";</script>";
+          outHtml = /<head[^>]*>/i.test(outHtml)
+            ? outHtml.replace(/<head[^>]*>/i, function (m) { return m + injectTag; })
+            : (injectTag + outHtml);
+        }
+        return HtmlService.createHtmlOutput(outHtml)
           .setTitle(htmlTitle)
           .addMetaTag("viewport", "width=device-width, initial-scale=1")
           .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);

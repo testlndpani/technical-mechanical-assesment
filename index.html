@@ -12293,8 +12293,17 @@
         }
 
         function buildLogbookAssessmentUrl(idLogbook) {
-            const base = 'https://testlndpani.github.io/technical-mechanical-assesment';
-            return idLogbook ? `${base}/?id_logbook=${encodeURIComponent(idLogbook)}` : base;
+            let base = 'https://testlndpani.github.io/technical-mechanical-assesment';
+            try {
+                const proto = window.location.protocol;
+                const host = String(window.location.hostname || '').toLowerCase();
+                if (host.includes('googleusercontent.com') || host.includes('script.google.com')) {
+                    if (appState.appscriptUrl) base = appState.appscriptUrl.split('?')[0];
+                } else if (proto === 'http:' || proto === 'https:') {
+                    base = (window.location.origin + window.location.pathname).replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+                }
+            } catch (e) { }
+            return idLogbook ? `${base}${base.endsWith('/exec') ? '' : '/' }?id_logbook=${encodeURIComponent(idLogbook)}` : base;
         }
 
         let activeWaMessageText = '';
@@ -20908,9 +20917,10 @@
             });
             updateOutboxChip();
 
-            // Cek apakah dibuka dari hasil Scan QR Code Peserta (?kode=...)
+            // Cek apakah dibuka dari hasil Scan QR Code Peserta (?kode=...) atau parameter dari Apps Script HtmlService
             const params = new URLSearchParams(window.location.search);
-            const scannedKode = params.get('kode');
+            const gasParams = (window.__GAS_PARAMS__ && typeof window.__GAS_PARAMS__ === 'object') ? window.__GAS_PARAMS__ : {};
+            const scannedKode = params.get('kode') || gasParams.kode || '';
             if (scannedKode) {
                 appState.currentRole = 'peserta';
                 safeStorageSet('sim_current_role', 'peserta');
@@ -20924,7 +20934,7 @@
 
             // Cek apakah dibuka dari link WhatsApp Penilaian Log Book (?id_logbook=..., ?idLogbook=..., ?id=..., atau #id_logbook=...)
             const hashParams = new URLSearchParams(String(window.location.hash || '').replace(/^#/, ''));
-            const targetIdLogbook = params.get('id_logbook') || params.get('idLogbook') || params.get('id') || hashParams.get('id_logbook') || hashParams.get('idLogbook');
+            const targetIdLogbook = params.get('id_logbook') || params.get('idLogbook') || params.get('id') || gasParams.id_logbook || gasParams.idLogbook || gasParams.id || hashParams.get('id_logbook') || hashParams.get('idLogbook');
             if (targetIdLogbook) {
                 openEvaluasiMentorForLogbook(targetIdLogbook);
                 return;
